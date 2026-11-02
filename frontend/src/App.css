@@ -389,3 +389,249 @@ footer strong {
   }
 }
 
+
+/* NOUVEAU TABLEAU DE BORD IQ EDUCATION */
+.dashboard {
+  text-align: left;
+}
+
+.module-section {
+  margin: 30px 0;
+}
+
+.module-heading {
+  margin-bottom: 20px;
+}
+
+.module-heading h2 {
+  margin: 8px 0;
+  font-size: 27px;
+}
+
+.module-heading p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 15px;
+}
+
+.module-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 150px;
+  padding: 19px;
+  text-align: left;
+  color: #17233c;
+  background: #fff;
+  border: 1px solid #e5eaf2;
+  border-radius: 15px;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+
+.module-card:hover {
+  transform: translateY(-3px);
+  border-color: #2563eb;
+  box-shadow: 0 10px 25px #1e3a8a12;
+}
+
+.module-card.active {
+  border: 2px solid #2563eb;
+  background: #eff6ff;
+}
+
+.module-icon {
+  font-size: 27px;
+}
+
+.module-card strong {
+  font-size: 15px;
+}
+
+.module-card > span:last-child {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.module-notice {
+  margin-top: 20px;
+  padding: 18px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+}
+
+.module-notice p {
+  margin-top: 7px;
+  color: #475569;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .module-card {
+    min-height: 140px;
+    padding: 13px;
+  }
+}
+
+/* IQ TEACHERS */
+.teacher-area {
+  display: grid;
+  gap: 22px;
+  margin: 24px 0;
+}
+.teacher-intro {
+  padding: 24px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eaf2ff, #f4edff);
+}
+.teacher-intro h2 {
+  margin: 12px 0 8px;
+}
+.teacher-form-card form {
+  display: grid;
+  gap: 12px;
+}
+.teacher-form-card input,
+.teacher-form-card textarea,
+.teacher-form-card select {
+  width: 100%;
+  box-sizing: border-box;
+}
+.teacher-publish-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.teacher-publish-option input {
+  width: auto;
+}
+.teacher-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+.teacher-card {
+  padding: 18px;
+  border: 1px solid #dce3ef;
+  border-radius: 14px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.teacher-card h3 {
+  margin-top: 0;
+}
+
+/* Photos personnelles IQ Education */
+.profile-avatar-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+.profile-avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #dbeafe;
+}
+.profile-avatar-placeholder {
+  display: grid;
+  place-items: center;
+  background: #eaf2ff;
+  color: #1d4ed8;
+  font-size: 38px;
+  font-weight: 700;
+}
+.avatar-upload-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+.avatar-upload-label input {
+  display: none;
+}
+.avatar-help {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Images des groupes IQ Education */
+.class-image,
+.class-image-placeholder {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.class-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8eef8;
+  font-size: 52px;
+}
+
+
+/* Commandes de gestion de l’image des groupes */
+.class-image-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.class-image-controls p {
+  width: 100%;
+  margin: 0;
+}
+
+.class-image-action,
+.class-image-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #2457c5;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.class-image-delete {
+  background: #b42318;
+}
+
+.class-image-action:has(input:disabled),
+.class-image-delete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.class-image-file-input {
+  display: none;
+}

@@ -6,18 +6,34 @@ function App() {
   const [page, setPage] = useState('home')
   const [message, setMessage] = useState('')
   const [profile, setProfile] = useState(null)
+  const [avatarUploading, setAvatarUploading] = useState(false)
   const [classes, setClasses] = useState([])
   const [classForm, setClassForm] = useState({
     name: '',
     subject: '',
     level: '',
   })
+  const [classImageFile, setClassImageFile] = useState(null)
   const [inviteCode, setInviteCode] = useState('')
   const [classLoading, setClassLoading] = useState(false)
+  const [classImageUpdating, setClassImageUpdating] = useState(null)
   const [selectedClass, setSelectedClass] = useState(null)
   const [messages, setMessages] = useState([])
   const [messageDraft, setMessageDraft] = useState('')
   const [messagesLoading, setMessagesLoading] = useState(false)
+  const [activeModule, setActiveModule] = useState('overview')
+  const [teacherProfiles, setTeacherProfiles] = useState([])
+  const [teacherLoading, setTeacherLoading] = useState(false)
+  const [teacherSaving, setTeacherSaving] = useState(false)
+  const [teacherForm, setTeacherForm] = useState({
+    bio: '',
+    subjects: '',
+    levels: '',
+    qualifications: '',
+    hourly_rate: '',
+    teaching_mode: 'online',
+    is_published: false,
+  })
 
   const [form, setForm] = useState({
     firstName: '',
@@ -31,7 +47,7 @@ function App() {
   async function chargerProfil(user) {
     const { data, error } = await supabase
       .from('profiles')
-      .select('first_name,last_name,level')
+      .select('id,first_name,last_name,level,avatar_url')
       .eq('id', user.id)
       .single()
 
@@ -44,6 +60,59 @@ function App() {
     setProfile(data)
     setMessage('')
     setPage('dashboard')
+  }
+
+  async function televerserAvatar(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      setMessage('Choisis un fichier image.')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage('La photo doit peser 5 Mo maximum.')
+      return
+    }
+
+    setAvatarUploading(true)
+    setMessage('Envoi de la photo...')
+
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError) throw userError
+      if (!userData.user) throw new Error('Connexion obligatoire.')
+
+      const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+      const filePath = userData.user.id + '/profiles/avatar-' + Date.now() + '.' + extension
+
+      const { error: uploadError } = await supabase.storage
+        .from('iq-education-images')
+        .upload(filePath, file, { contentType: file.type, upsert: false })
+
+      if (uploadError) throw uploadError
+
+      const { data: urlData } = supabase.storage
+        .from('iq-education-images')
+        .getPublicUrl(filePath)
+
+      const avatarUrl = urlData.publicUrl
+
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ avatar_url: avatarUrl })
+        .eq('id', userData.user.id)
+
+      if (updateError) throw updateError
+
+      setProfile(current => ({ ...current, avatar_url: avatarUrl }))
+      setMessage('Photo de profil mise à jour !')
+    } catch (error) {
+      setMessage('Impossible d’enregistrer la photo : ' + error.message)
+    } finally {
+      setAvatarUploading(false)
+    }
   }
 
   useEffect(() => {
@@ -84,7 +153,7 @@ function App() {
   async function chargerClasses() {
     const { data, error } = await supabase
       .from('classes')
-      .select('id, name, subject, level, invite_code, created_by')
+      .select('id, name, subject, level, invite_code, created_by, image_url')
       .order('created_at', { ascending: false })
 
     if (error) {
@@ -115,6 +184,41 @@ function App() {
       if (userError) throw userError
       if (!userData.user) throw new Error('Connexion obligatoire.')
 
+      let imageUrl = null
+
+      if (classImageFile) {
+        if (!classImageFile.type.startsWith('image/')) {
+          throw new Error('Choisis un fichier image valide.')
+        }
+
+        if (classImageFile.size > 5 * 1024 * 1024) {
+          throw new Error('L’image ne doit pas dépasser 5 Mo.')
+        }
+
+        const extension = (
+          classImageFile.name.split('.').pop() || 'jpg'
+        ).toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
+
+        const filePath =
+          userData.user.id + '/classes/groupe-' +
+          Date.now() + '.' + extension
+
+        const { error: uploadError } = await supabase.storage
+          .from('iq-education-images')
+          .upload(filePath, classImageFile, {
+            contentType: classImageFile.type,
+            upsert: false,
+          })
+
+        if (uploadError) throw uploadError
+
+        const { data: publicData } = supabase.storage
+          .from('iq-education-images')
+          .getPublicUrl(filePath)
+
+        imageUrl = publicData.publicUrl
+      }
+
       const { error } = await supabase
         .from('classes')
         .insert({
@@ -122,17 +226,104 @@ function App() {
           subject: classForm.subject.trim(),
           level: classForm.level.trim(),
           created_by: userData.user.id,
+          image_url: imageUrl,
         })
 
       if (error) throw error
 
       setClassForm({ name: '', subject: '', level: '' })
+      setClassImageFile(null)
       setMessage('Classe créée avec succès !')
       await chargerClasses()
     } catch (error) {
       setMessage('Erreur : ' + error.message)
     } finally {
       setClassLoading(false)
+    }
+  }
+
+
+  async function modifierImageClasse(classe, event) {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    try {
+      if (!file.type.startsWith('image/')) {
+        throw new Error('Choisis un fichier image valide.');
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('L’image ne doit pas dépasser 5 Mo.');
+      }
+
+      setClassImageUpdating(classe.id);
+      setMessage('Modification de l’image en cours...');
+
+      const { data, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!data?.user) throw new Error('Tu dois être connecté.');
+
+      const extension = (
+        file.name.split('.').pop() || 'jpg'
+      ).toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+
+      const filePath =
+        data.user.id + '/classes/groupe-' + Date.now() + '.' + extension;
+
+      const { error: uploadError } = await supabase.storage
+        .from('iq-education-images')
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicData } = supabase.storage
+        .from('iq-education-images')
+        .getPublicUrl(filePath);
+
+      const { error: updateError } = await supabase
+        .from('classes')
+        .update({ image_url: publicData.publicUrl })
+        .eq('id', classe.id)
+        .eq('created_by', data.user.id);
+
+      if (updateError) throw updateError;
+
+      await chargerClasses();
+      setMessage('Image du groupe modifiée avec succès !');
+    } catch (error) {
+      setMessage('Erreur : ' + error.message);
+    } finally {
+      setClassImageUpdating(null);
+      input.value = '';
+    }
+  }
+
+  async function supprimerImageClasse(classe) {
+    try {
+      setClassImageUpdating(classe.id);
+
+      const { data, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!data?.user) throw new Error('Tu dois être connecté.');
+
+      const { error } = await supabase
+        .from('classes')
+        .update({ image_url: null })
+        .eq('id', classe.id)
+        .eq('created_by', data.user.id);
+
+      if (error) throw error;
+
+      await chargerClasses();
+      setMessage('Image supprimée. L’icône par défaut est rétablie.');
+    } catch (error) {
+      setMessage('Erreur : ' + error.message);
+    } finally {
+      setClassImageUpdating(null);
     }
   }
 
@@ -264,6 +455,96 @@ function App() {
       supabase.removeChannel(channel)
     }
   }, [selectedClass?.id])
+
+  async function chargerEnseignants() {
+    setTeacherLoading(true)
+    const { data, error } = await supabase
+      .from('teacher_profiles')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      setMessage('Erreur de chargement des enseignants : ' + error.message)
+      setTeacherLoading(false)
+      return
+    }
+
+    const rows = data || []
+    setTeacherProfiles(rows)
+
+    const { data: userData } = await supabase.auth.getUser()
+    const own = rows.find(item => item.id === userData.user?.id)
+
+    if (own) {
+      setTeacherForm({
+        bio: own.bio || '',
+        subjects: (own.subjects || []).join(', '),
+        levels: (own.levels || []).join(', '),
+        qualifications: own.qualifications || '',
+        hourly_rate: own.hourly_rate ?? '',
+        teaching_mode: own.teaching_mode || 'online',
+        is_published: own.is_published || false,
+      })
+    }
+
+    setTeacherLoading(false)
+  }
+
+  async function enregistrerProfilEnseignant(event) {
+    event.preventDefault()
+    setTeacherSaving(true)
+    setMessage('Enregistrement du profil enseignant...')
+
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError) throw userError
+      if (!userData.user) throw new Error('Connexion obligatoire.')
+
+      const subjects = teacherForm.subjects
+        .split(',').map(v => v.trim()).filter(Boolean)
+      const levels = teacherForm.levels
+        .split(',').map(v => v.trim()).filter(Boolean)
+
+      if (!subjects.length) throw new Error('Ajoute au moins une matière.')
+      if (!levels.length) throw new Error('Ajoute au moins un niveau.')
+
+      const rate = teacherForm.hourly_rate === ''
+        ? null : Number(teacherForm.hourly_rate)
+
+      if (rate !== null && (!Number.isFinite(rate) || rate < 0)) {
+        throw new Error('Le tarif doit être un nombre positif.')
+      }
+
+      const { error } = await supabase
+        .from('teacher_profiles')
+        .upsert({
+          id: userData.user.id,
+          bio: teacherForm.bio.trim(),
+          subjects,
+          levels,
+          qualifications: teacherForm.qualifications.trim(),
+          hourly_rate: rate,
+          teaching_mode: teacherForm.teaching_mode,
+          is_published: teacherForm.is_published,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'id' })
+
+      if (error) throw error
+
+      setMessage('Ton profil enseignant a été enregistré.')
+      await chargerEnseignants()
+    } catch (error) {
+      setMessage('Erreur : ' + error.message)
+    } finally {
+      setTeacherSaving(false)
+    }
+  }
+
+  useEffect(() => {
+    if (profile && activeModule === 'teachers') {
+      chargerEnseignants()
+    }
+  }, [profile, activeModule])
 
   async function logout() {
     const { error } = await supabase.auth.signOut()
@@ -501,8 +782,186 @@ function App() {
               </button>
             </div>
 
+
+            <section className="module-section">
+              <div className="module-heading">
+                <span className="tag">TON UNIVERS ÉDUCATIF</span>
+                <h2>Explorer IQ Éducation</h2>
+                <p>Un espace pour apprendre, enseigner, partager et progresser.</p>
+              </div>
+
+              <div className="module-grid">
+                {[
+                  { id: 'overview', icon: '🏠', name: 'Vue générale', desc: 'Retrouve ton espace éducatif.' },
+                  { id: 'school', icon: '🏫', name: 'IQ School', desc: 'Écoles, collèges et universités.' },
+                  { id: 'teachers', icon: '👨‍🏫', name: 'IQ Teachers', desc: 'Enseignants et accompagnement.' },
+                  { id: 'academy', icon: '🎓', name: 'IQ Academy', desc: 'Formations et compétences.' },
+                  { id: 'live', icon: '🎥', name: 'IQ Live', desc: 'Apprentissage en direct.' },
+                  { id: 'library', icon: '📚', name: 'IQ Library', desc: 'Livres et ressources éducatives.' },
+                  { id: 'ai', icon: '🤖', name: 'IQ AI', desc: 'Assistant pédagogique intelligent.' },
+                  { id: 'science', icon: '🔬', name: 'IQ Science', desc: 'Sciences et laboratoires virtuels.' },
+                  { id: 'community', icon: '🌍', name: 'IQ Community', desc: 'Échanger avec les apprenants.' },
+                  { id: 'career', icon: '🚀', name: 'IQ Career', desc: 'Orientation et métiers.' },
+                  { id: 'progress', icon: '📈', name: 'IQ Progress', desc: 'Suivre tes apprentissages.' },
+                  { id: 'marketplace', icon: '🛍️', name: 'IQ Marketplace', desc: 'Découvrir des cours.' },
+                  { id: 'pay', icon: '💳', name: 'IQ Pay', desc: 'Services et paiements sécurisés.' },
+                  { id: 'classes', icon: '💬', name: 'Mes classes', desc: 'Créer, rejoindre et discuter.' },
+                ].map((item) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className={activeModule === item.id ? 'module-card active' : 'module-card'}
+                    onClick={() => setActiveModule(item.id)}
+                  >
+                    <span className="module-icon">{item.icon}</span>
+                    <strong>{item.name}</strong>
+                    <span>{item.desc}</span>
+                  </button>
+                ))}
+              </div>
+
+              {activeModule !== 'overview' && (
+                <div className="module-notice">
+                  <strong>
+                    {activeModule === 'classes' ? 'Mes classes virtuelles' :
+                     'Module sélectionné'}
+                  </strong>
+                  <p>
+                    {activeModule === 'classes'
+                      ? 'Tes outils de création, de participation et de discussion sont disponibles plus bas sur cette page.'
+                      : 'Cette section est prévue dans la prochaine phase de développement. Son interface et ses fonctionnalités seront construites progressivement.'}
+                  </p>
+                </div>
+              )}
+            </section>
+
+            {activeModule === 'teachers' && (
+              <section className="teacher-area">
+                <div className="teacher-intro">
+                  <span className="tag">IQ TEACHERS</span>
+                  <h2>Enseigner et apprendre ensemble</h2>
+                  <p>Présente tes compétences et découvre les enseignants de la communauté.</p>
+                </div>
+
+                <article className="dashboard-card teacher-form-card">
+                  <h2>Mon profil enseignant</h2>
+                  <p>Tu peux créer ton profil avec ton compte actuel, sans créer un autre compte.</p>
+
+                  <form onSubmit={enregistrerProfilEnseignant}>
+                    <label>Présentation</label>
+                    <textarea
+                      value={teacherForm.bio}
+                      onChange={e => setTeacherForm({...teacherForm, bio: e.target.value})}
+                      placeholder="Présente ton expérience et ta manière d'enseigner..."
+                      maxLength={2000}
+                      rows={4}
+                    />
+
+                    <label>Matières enseignées (séparées par des virgules)</label>
+                    <input
+                      value={teacherForm.subjects}
+                      onChange={e => setTeacherForm({...teacherForm, subjects: e.target.value})}
+                      placeholder="Mathématiques, Physique, Chimie"
+                      required
+                    />
+
+                    <label>Niveaux enseignés (séparés par des virgules)</label>
+                    <input
+                      value={teacherForm.levels}
+                      onChange={e => setTeacherForm({...teacherForm, levels: e.target.value})}
+                      placeholder="Collège, Première, Terminale"
+                      required
+                    />
+
+                    <label>Diplômes et qualifications</label>
+                    <textarea
+                      value={teacherForm.qualifications}
+                      onChange={e => setTeacherForm({...teacherForm, qualifications: e.target.value})}
+                      placeholder="Indique tes diplômes ou formations, sans déclarer de qualification non obtenue."
+                      maxLength={2000}
+                      rows={3}
+                    />
+
+                    <label>Tarif horaire en GNF (facultatif)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={teacherForm.hourly_rate}
+                      onChange={e => setTeacherForm({...teacherForm, hourly_rate: e.target.value})}
+                      placeholder="Ex : 50000"
+                    />
+
+                    <label>Mode d'enseignement</label>
+                    <select
+                      value={teacherForm.teaching_mode}
+                      onChange={e => setTeacherForm({...teacherForm, teaching_mode: e.target.value})}
+                    >
+                      <option value="online">En ligne</option>
+                      <option value="in_person">En présentiel</option>
+                      <option value="both">En ligne et en présentiel</option>
+                    </select>
+
+                    <label className="teacher-publish-option">
+                      <input
+                        type="checkbox"
+                        checked={teacherForm.is_published}
+                        onChange={e => setTeacherForm({...teacherForm, is_published: e.target.checked})}
+                      />
+                      Publier mon profil dans l'annuaire
+                    </label>
+
+                    <button className="primary full" type="submit" disabled={teacherSaving}>
+                      {teacherSaving ? 'Enregistrement...' : 'Enregistrer mon profil'}
+                    </button>
+                  </form>
+                </article>
+
+                <article className="dashboard-card teacher-directory">
+                  <h2>Annuaire des enseignants</h2>
+                  {teacherLoading ? (
+                    <p>Chargement des profils...</p>
+                  ) : teacherProfiles.filter(item => item.is_published).length === 0 ? (
+                    <p>Aucun profil publié pour le moment. Tu peux être parmi les premiers enseignants de IQ Éducation.</p>
+                  ) : (
+                    <div className="teacher-list">
+                      {teacherProfiles.filter(item => item.is_published).map(item => (
+                        <article className="teacher-card" key={item.id}>
+                          <h3>Enseignant IQ</h3>
+                          <p>{item.bio || 'Présentation non renseignée.'}</p>
+                          <p><strong>Matières :</strong> {(item.subjects || []).join(', ')}</p>
+                          <p><strong>Niveaux :</strong> {(item.levels || []).join(', ')}</p>
+                          {item.qualifications && <p><strong>Qualifications déclarées :</strong> {item.qualifications}</p>}
+                          <p><strong>Mode :</strong> {item.teaching_mode === 'online' ? 'En ligne' : item.teaching_mode === 'in_person' ? 'Présentiel' : 'En ligne et présentiel'}</p>
+                          {item.hourly_rate !== null && <p><strong>Tarif indicatif :</strong> {Number(item.hourly_rate).toLocaleString('fr-FR')} GNF / heure</p>}
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              </section>
+            )}
+
             <div className="dashboard-profile">
               <h2>Mon profil</h2>
+              <div className="profile-avatar-area">
+                {profile?.avatar_url ? (
+                  <img className="profile-avatar" src={profile.avatar_url} alt="Photo de profil" />
+                ) : (
+                  <div className="profile-avatar profile-avatar-placeholder">
+                    {(profile?.first_name?.[0] || 'U').toUpperCase()}
+                  </div>
+                )}
+                <label className="avatar-upload-label">
+                  {avatarUploading ? 'Envoi en cours...' : 'Ajouter ou modifier ma photo'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={televerserAvatar}
+                    disabled={avatarUploading}
+                  />
+                </label>
+                <p className="avatar-help">Photo facultative · Image de 5 Mo maximum</p>
+              </div>
               <p><strong>Prénom :</strong> {profile?.first_name || 'Non renseigné'}</p>
               <p><strong>Nom :</strong> {profile?.last_name || 'Non renseigné'}</p>
               <p><strong>Niveau :</strong> {profile?.level || 'Non renseigné'}</p>
@@ -542,6 +1001,16 @@ function App() {
                     placeholder="Ex : Première scientifique"
                   />
 
+                  <label>Image du groupe (facultative)</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) =>
+                      setClassImageFile(e.target.files?.[0] || null)
+                    }
+                  />
+                  <small>Logo ou image du groupe · 5 Mo maximum</small>
+
                   <button className="primary full" disabled={classLoading}>
                     {classLoading ? 'Patiente...' : 'Créer ma classe'}
                   </button>
@@ -575,12 +1044,49 @@ function App() {
                 <div className="dashboard-grid">
                   {classes.map((classe) => (
                     <article className="dashboard-card" key={classe.id}>
+                      {classe.image_url ? (
+                        <img
+                          className="class-image"
+                          src={classe.image_url}
+                          alt={'Image du groupe ' + classe.name}
+                        />
+                      ) : (
+                        <div className="class-image-placeholder" aria-label="Groupe">
+                          📚
+                        </div>
+                      )}
                       <h3>{classe.name}</h3>
                       <p><strong>Matière :</strong> {classe.subject}</p>
                       <p><strong>Niveau :</strong> {classe.level}</p>
                       <p><strong>Code :</strong> {classe.invite_code}</p>
                       {classe.created_by === profile?.id && (
-                        <p>Tu es responsable de cette classe.</p>
+                        <div className="class-image-controls">
+                          <p>Tu es responsable de cette classe.</p>
+                          <label className="class-image-action">
+                            {classImageUpdating === classe.id
+                              ? 'Modification en cours...'
+                              : 'Modifier l’image'}
+                            <input
+                              className="class-image-file-input"
+                              type="file"
+                              accept="image/*"
+                              disabled={classImageUpdating === classe.id}
+                              onChange={(event) =>
+                                modifierImageClasse(classe, event)
+                              }
+                            />
+                          </label>
+                          {classe.image_url && (
+                            <button
+                              className="class-image-delete"
+                              type="button"
+                              disabled={classImageUpdating === classe.id}
+                              onClick={() => supprimerImageClasse(classe)}
+                            >
+                              Supprimer l’image
+                            </button>
+                          )}
+                        </div>
                       )}
                       <button
                         className="primary full"
