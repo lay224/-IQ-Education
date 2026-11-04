@@ -6,6 +6,9 @@ function App() {
   const [page, setPage] = useState('home')
   const [message, setMessage] = useState('')
   const [profile, setProfile] = useState(null)
+  const [editingProfile, setEditingProfile] = useState(false)
+  const [profileForm, setProfileForm] = useState({ first_name: '', last_name: '', username: '' })
+  const [profileSaving, setProfileSaving] = useState(false)
   const [avatarUploading, setAvatarUploading] = useState(false)
   const [classes, setClasses] = useState([])
   const [classForm, setClassForm] = useState({
@@ -21,10 +24,25 @@ function App() {
   const [messages, setMessages] = useState([])
   const [messageDraft, setMessageDraft] = useState('')
   const [messagesLoading, setMessagesLoading] = useState(false)
+  const [connectedMembers, setConnectedMembers] = useState([])
+  const [presenceStatus, setPresenceStatus] = useState('En attente')
   const [activeModule, setActiveModule] = useState('overview')
   const [teacherProfiles, setTeacherProfiles] = useState([])
   const [teacherLoading, setTeacherLoading] = useState(false)
   const [teacherSaving, setTeacherSaving] = useState(false)
+
+  // IQ Messages : états de la messagerie privée
+  const [studentSearch, setStudentSearch] = useState('')
+  const [studentResults, setStudentResults] = useState([])
+  const [studentSearchLoading, setStudentSearchLoading] = useState(false)
+  const [directConversations, setDirectConversations] = useState([])
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0)
+  const [selectedConversation, setSelectedConversation] = useState(null)
+  const [directMessages, setDirectMessages] = useState([])
+  const [directMessageDraft, setDirectMessageDraft] = useState('')
+  const [directMessagesLoading, setDirectMessagesLoading] = useState(false)
+  const [directMessageSending, setDirectMessageSending] = useState(false)
+
   const [teacherForm, setTeacherForm] = useState({
     bio: '',
     subjects: '',
@@ -44,10 +62,159 @@ function App() {
     level: '',
   })
 
+  async function rechercherEtudiants() {
+    const recherche = studentSearch.trim()
+
+    if (recherche.length < 2) {
+      setStudentResults([])
+      setMessage('Saisis au moins 2 caractères pour rechercher.')
+      return
+    }
+
+    setStudentSearchLoading(true)
+    setMessage('')
+
+    const { data, error } = await supabase.rpc('search_students', {
+      search_text: recherche
+    })
+
+    if (error) {
+      setMessage('Erreur de recherche : ' + error.message)
+      setStudentResults([])
+    } else {
+      setStudentResults(data || [])
+    }
+
+    setStudentSearchLoading(false)
+  }
+
+  async function ouvrirConversationPrivee(etudiant) {
+    if (!etudiant?.id) {
+      setMessage('Étudiant invalide.')
+      return
+    }
+
+    setMessage('')
+
+    const { data, error } = await supabase.rpc(
+      'create_or_get_direct_conversation',
+      { other_user_id: etudiant.id }
+    )
+
+    if (error) {
+      setMessage('Impossible d’ouvrir la conversation : ' + error.message)
+      return
+    }
+
+    setSelectedConversation({
+      id: data,
+      otherUser: etudiant
+    })
+
+    setDirectMessages([])
+    setDirectMessagesLoading(true)
+
+    const { data: messagesData, error: messagesError } = await supabase
+      .from('direct_messages')
+      .select('id, conversation_id, sender_id, body, created_at, read_at')
+      .eq('conversation_id', data)
+      .order('created_at', { ascending: true })
+
+    if (messagesError) {
+      setMessage('Conversation ouverte, mais chargement impossible : ' + messagesError.message)
+    } else {
+      const messages = messagesData || []
+      setDirectMessages(messages)
+
+      const unreadIds = messages
+        .filter(msg => msg.sender_id !== profile?.id && !msg.read_at)
+        .map(msg => msg.id)
+
+      if (unreadIds.length > 0) {
+        const readAt = new Date().toISOString()
+
+        const { error: readError } = await supabase.rpc(
+          'mark_direct_messages_read',
+          { target_conversation_id: data }
+        )
+
+        if (readError) {
+          setMessage('Messages chargés, mais lecture non enregistrée : ' + readError.message)
+        } else {
+          setDirectMessages(previous =>
+            previous.map(msg =>
+              unreadIds.includes(msg.id)
+                ? { ...msg, read_at: readAt }
+                : msg
+            )
+          )
+        }
+      }
+    }
+
+    setDirectMessagesLoading(false)
+  }
+
+  async function envoyerMessagePrive() {
+    const contenu = directMessageDraft.trim()
+
+    if (!selectedConversation?.id || !profile?.id || !contenu) {
+      return
+    }
+
+    setDirectMessageSending(true)
+    setMessage('')
+
+    const { data, error } = await supabase
+      .from('direct_messages')
+      .insert({
+        conversation_id: selectedConversation.id,
+        sender_id: profile.id,
+        body: contenu
+      })
+      .select('id, conversation_id, sender_id, body, created_at, read_at')
+      .single()
+
+    if (error) {
+      setMessage('Impossible d’envoyer le message : ' + error.message)
+    } else {
+      setDirectMessages(previous => [...previous, data])
+      setDirectMessageDraft('')
+    }
+
+    setDirectMessageSending(false)
+  }
+
+  async function chargerConversations() {
+    const { data, error } = await supabase.rpc(
+      'get_my_direct_conversations'
+    )
+
+    if (error) {
+      setMessage('Impossible de charger les conversations : ' + error.message)
+      return
+    }
+
+    setDirectConversations(data || [])
+  }
+
+  async function chargerNombreMessagesNonLus() {
+    const { data, error } = await supabase.rpc(
+      'get_unread_direct_messages_count'
+    )
+
+    if (error) {
+      console.error('Erreur compteur messages non lus :', error.message)
+      return
+    }
+
+    setUnreadMessagesCount(Number(data || 0))
+  }
+
   async function chargerProfil(user) {
     const { data, error } = await supabase
       .from('profiles')
-      .select('id,first_name,last_name,level,avatar_url')
+      .select('id,first_name,last_name,level,avatar_url,username')
       .eq('id', user.id)
       .single()
 
@@ -58,8 +225,67 @@ function App() {
     }
 
     setProfile(data)
+    setProfileForm({
+      first_name: data.first_name || '',
+      last_name: data.last_name || '',
+      username: data.username || '',
+    })
     setMessage('')
     setPage('dashboard')
+  }
+
+  async function enregistrerProfil(event) {
+    event.preventDefault()
+
+    const first_name = profileForm.first_name.trim()
+    const last_name = profileForm.last_name.trim()
+    const username = profileForm.username.trim().toLowerCase()
+
+    if (!first_name || !last_name || !username) {
+      setMessage('Remplis le prénom, le nom et le nom d’utilisateur.')
+      return
+    }
+
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+      setMessage('Le nom d’utilisateur doit contenir 3 à 20 caractères : lettres, chiffres ou _.')
+      return
+    }
+
+    setProfileSaving(true)
+    setMessage('Enregistrement du profil...')
+
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({
+          first_name,
+          last_name,
+          username,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', profile.id)
+        .select('id,first_name,last_name,level,avatar_url,username')
+        .single()
+
+      if (error) throw error
+
+      setProfile(data)
+      setProfileForm({
+        first_name: data.first_name || '',
+        last_name: data.last_name || '',
+        username: data.username || '',
+      })
+      setEditingProfile(false)
+      setMessage('Profil mis à jour avec succès !')
+    } catch (error) {
+      if (error.code === '23505') {
+        setMessage('Ce nom d’utilisateur est déjà utilisé. Choisis-en un autre.')
+      } else {
+        setMessage('Impossible de modifier le profil : ' + error.message)
+      }
+    } finally {
+      setProfileSaving(false)
+    }
   }
 
   async function televerserAvatar(event) {
@@ -161,7 +387,30 @@ function App() {
       return
     }
 
-    setClasses(data || [])
+    const classesData = data || []
+    const creatorIds = [
+      ...new Set(classesData.map(classe => classe.created_by).filter(Boolean))
+    ]
+
+    let creatorProfiles = []
+
+    if (creatorIds.length > 0) {
+      const { data: profilesData, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id, first_name, last_name')
+        .in('id', creatorIds)
+
+      if (!profilesError) {
+        creatorProfiles = profilesData || []
+      }
+    }
+
+    const enrichedClasses = classesData.map(classe => ({
+      ...classe,
+      creator: creatorProfiles.find(person => person.id === classe.created_by) || null
+    }))
+
+    setClasses(enrichedClasses)
   }
 
   useEffect(() => {
@@ -171,6 +420,13 @@ function App() {
       setClasses([])
     }
   }, [profile])
+
+  useEffect(() => {
+    if (profile && activeModule === 'messages') {
+      chargerConversations()
+      chargerNombreMessagesNonLus()
+    }
+  }, [profile, activeModule])
 
   async function creerClasse(event) {
     event.preventDefault()
@@ -433,6 +689,67 @@ function App() {
   }
 
   useEffect(() => {
+    if (!selectedConversation?.id) return
+
+    const conversationId = selectedConversation.id
+
+    const channel = supabase
+      .channel('prive-' + conversationId)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'direct_messages',
+          filter: 'conversation_id=eq.' + conversationId,
+        },
+        (payload) => {
+          const nouveauMessage = payload.new
+
+          setDirectMessages(previous => {
+            if (previous.some(msg => msg.id === nouveauMessage.id)) {
+              return previous
+            }
+
+            return [...previous, nouveauMessage]
+          })
+
+          chargerConversations()
+          chargerNombreMessagesNonLus()
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'direct_messages',
+          filter: 'conversation_id=eq.' + conversationId,
+        },
+        (payload) => {
+          const messageModifie = payload.new
+
+          setDirectMessages(previous =>
+            previous.map(msg =>
+              msg.id === messageModifie.id
+                ? { ...msg, ...messageModifie }
+                : msg
+            )
+          )
+
+          chargerNombreMessagesNonLus()
+        }
+      )
+      .subscribe((status) => {
+        console.log('IQ Messages — Realtime :', status)
+      })
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [selectedConversation?.id])
+
+  useEffect(() => {
     if (!selectedClass) return
 
     const channel = supabase
@@ -455,6 +772,77 @@ function App() {
       supabase.removeChannel(channel)
     }
   }, [selectedClass?.id])
+
+  useEffect(() => {
+    if (!selectedClass || !profile?.id) {
+      setPresenceStatus(
+        !selectedClass ? 'Salle non détectée' : 'Profil non détecté'
+      )
+      setConnectedMembers([])
+      return
+    }
+
+    setPresenceStatus('Connexion en cours...')
+    let actif = true
+
+    const channel = supabase
+      .channel('classe-presence-' + selectedClass.id, {
+        config: {
+          presence: {
+            key: profile.id,
+          },
+        },
+      })
+      .on('presence', { event: 'sync' }, () => {
+        if (!actif) return
+
+        setPresenceStatus('SUBSCRIBED')
+        const presenceState = channel.presenceState()
+        const allMembers = Object.values(presenceState).flat()
+
+        const uniqueMembers = [
+          ...new Map(
+            allMembers.map(member => [member.user_id, member])
+          ).values(),
+        ]
+
+        setConnectedMembers(uniqueMembers)
+      })
+      .subscribe(async (status, err) => {
+        console.log('IQ LIVE — Statut Realtime :', status)
+        console.log('IQ LIVE — Détail erreur :', err || 'Aucune')
+
+        if (err) {
+          console.error('IQ LIVE — Erreur Realtime :', err)
+        }
+
+        setPresenceStatus(status)
+        if (status === 'SUBSCRIBED' && actif) {
+          console.log('IQ LIVE — Abonnement confirmé, envoi de la présence...')
+
+          const { error } = await channel.track({
+            user_id: profile.id,
+            first_name: profile.first_name || '',
+            last_name: profile.last_name || '',
+            username: profile.username || '',
+            avatar_url: profile.avatar_url || '',
+            joined_at: new Date().toISOString(),
+          })
+
+          if (error) {
+            console.error('Erreur de présence IQ Live :', error)
+          } else {
+            console.log('IQ LIVE — Présence envoyée avec succès.')
+          }
+        }
+      })
+
+    return () => {
+      actif = false
+      setConnectedMembers([])
+      supabase.removeChannel(channel)
+    }
+  }, [selectedClass?.id, profile?.id])
 
   async function chargerEnseignants() {
     setTeacherLoading(true)
@@ -806,6 +1194,8 @@ function App() {
                   { id: 'marketplace', icon: '🛍️', name: 'IQ Marketplace', desc: 'Découvrir des cours.' },
                   { id: 'pay', icon: '💳', name: 'IQ Pay', desc: 'Services et paiements sécurisés.' },
                   { id: 'classes', icon: '💬', name: 'Mes classes', desc: 'Créer, rejoindre et discuter.' },
+
+    { id: 'messages', icon: '✉️', name: 'IQ Messages', desc: 'Discuter en privé avec les étudiants.' },
                 ].map((item) => (
                   <button
                     type="button"
@@ -941,6 +1331,154 @@ function App() {
               </section>
             )}
 
+
+            {activeModule === 'messages' && (
+              <section className="teacher-area">
+                <div className="teacher-intro">
+                  <span className="tag">IQ MESSAGES</span>
+                  <h2>Messagerie privée</h2>
+                  <p>Recherche un étudiant et échange avec lui directement.</p>
+                </div>
+
+                <article className="dashboard-card">
+                  <div className="section-heading">
+                    <h2>Mes conversations privées</h2>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={chargerConversations}
+                    >
+                      Actualiser
+                    </button>
+                  </div>
+
+                  {directConversations.length === 0 ? (
+                    <p>Aucune conversation pour le moment. Recherche un étudiant pour commencer.</p>
+                  ) : (
+                    <div className="teacher-list">
+                      {directConversations.map(conv => (
+                        <article className="teacher-card" key={conv.conversation_id}>
+                          <h3>{conv.first_name} {conv.last_name}</h3>
+                          <p>@{conv.username || 'utilisateur'}</p>
+                          <p>{conv.last_message || 'Aucun message pour le moment.'}</p>
+                          {conv.last_message_at && (
+                            <small>{new Date(conv.last_message_at).toLocaleString('fr-FR')}</small>
+                          )}
+                          <button
+                            type="button"
+                            className="primary"
+                            onClick={() => ouvrirConversationPrivee({
+                              id: conv.other_user_id,
+                              first_name: conv.first_name,
+                              last_name: conv.last_name,
+                              username: conv.username,
+                              avatar_url: conv.avatar_url
+                            })}
+                          >
+                            Ouvrir la discussion
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </article>
+
+                <article className="dashboard-card">
+                  <h2>Rechercher un étudiant</h2>
+                  <form onSubmit={e => {
+                    e.preventDefault()
+                    rechercherEtudiants()
+                  }}>
+                    <input
+                      type="search"
+                      value={studentSearch}
+                      onChange={e => setStudentSearch(e.target.value)}
+                      placeholder="Prénom, nom ou nom d'utilisateur"
+                      minLength={2}
+                    />
+                    <button className="primary full" type="submit" disabled={studentSearchLoading}>
+                      {studentSearchLoading ? 'Recherche...' : 'Rechercher'}
+                    </button>
+                  </form>
+
+                  {studentResults.length > 0 && (
+                    <div className="teacher-list">
+                      {studentResults.map(etudiant => (
+                        <article className="teacher-card" key={etudiant.id}>
+                          <h3>{etudiant.first_name} {etudiant.last_name}</h3>
+                          <p>@{etudiant.username || 'utilisateur'}</p>
+                          <p>{etudiant.level || 'Niveau non renseigné'}</p>
+                          <button
+                            className="primary"
+                            type="button"
+                            onClick={() => ouvrirConversationPrivee(etudiant)}
+                          >
+                            Envoyer un message
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+
+                  {studentResults.length === 0 && studentSearch.trim().length >= 2 && !studentSearchLoading && (
+                    <p>Aucun résultat à afficher. Lance une recherche.</p>
+                  )}
+                </article>
+
+                {selectedConversation && (
+                  <article className="dashboard-card">
+                    <h2>
+                      Discussion avec {selectedConversation.otherUser.first_name} {selectedConversation.otherUser.last_name}
+                    </h2>
+
+                    {directMessagesLoading ? (
+                      <p>Chargement des messages...</p>
+                    ) : (
+                      <div className="teacher-list">
+                        {directMessages.length === 0 ? (
+                          <p>Aucun message. Commence la conversation !</p>
+                        ) : directMessages.map(msg => (
+                          <article className="teacher-card" key={msg.id}>
+                            <p><strong>
+                              {msg.sender_id === profile?.id ? 'Moi' : selectedConversation.otherUser.first_name}
+                            </strong></p>
+                            <p>{msg.body}</p>
+                            <small>{new Date(msg.created_at).toLocaleString('fr-FR')}</small>
+                            {msg.sender_id === profile?.id && (
+                              <small>
+                                {msg.read_at ? '✓✓ Vu' : '✓ Envoyé'}
+                              </small>
+                            )}
+                          </article>
+                        ))}
+                      </div>
+                    )}
+
+                    <form onSubmit={e => {
+                      e.preventDefault()
+                      envoyerMessagePrive()
+                    }}>
+                      <textarea
+                        value={directMessageDraft}
+                        onChange={e => setDirectMessageDraft(e.target.value)}
+                        placeholder="Écris ton message..."
+                        maxLength={5000}
+                        rows={3}
+                        required
+                      />
+                      <button
+                        className="primary full"
+                        type="submit"
+                        disabled={directMessageSending || !directMessageDraft.trim()}
+                      >
+                        {directMessageSending ? 'Envoi...' : 'Envoyer le message'}
+                      </button>
+                    </form>
+                  </article>
+                )}
+              </section>
+            )}
+
             <div className="dashboard-profile">
               <h2>Mon profil</h2>
               <div className="profile-avatar-area">
@@ -962,9 +1500,58 @@ function App() {
                 </label>
                 <p className="avatar-help">Photo facultative · Image de 5 Mo maximum</p>
               </div>
-              <p><strong>Prénom :</strong> {profile?.first_name || 'Non renseigné'}</p>
-              <p><strong>Nom :</strong> {profile?.last_name || 'Non renseigné'}</p>
-              <p><strong>Niveau :</strong> {profile?.level || 'Non renseigné'}</p>
+              {editingProfile ? (
+                <form onSubmit={enregistrerProfil} className="profile-edit-form">
+                  <label>Prénom</label>
+                  <input
+                    required
+                    value={profileForm.first_name}
+                    onChange={(e) => setProfileForm({ ...profileForm, first_name: e.target.value })}
+                  />
+
+                  <label>Nom</label>
+                  <input
+                    required
+                    value={profileForm.last_name}
+                    onChange={(e) => setProfileForm({ ...profileForm, last_name: e.target.value })}
+                  />
+
+                  <label>Nom d’utilisateur (@)</label>
+                  <input
+                    required
+                    minLength={3}
+                    maxLength={20}
+                    value={profileForm.username}
+                    onChange={(e) => setProfileForm({ ...profileForm, username: e.target.value.toLowerCase() })}
+                    placeholder="exemple_2026"
+                  />
+                  <p className="avatar-help">3 à 20 caractères : lettres minuscules, chiffres et _.</p>
+
+                  <button type="submit" disabled={profileSaving}>
+                    {profileSaving ? 'Enregistrement...' : 'Enregistrer'}
+                  </button>
+                  <button type="button" onClick={() => {
+                    setProfileForm({
+                      first_name: profile.first_name || '',
+                      last_name: profile.last_name || '',
+                      username: profile.username || '',
+                    })
+                    setEditingProfile(false)
+                  }}>
+                    Annuler
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <p><strong>Prénom :</strong> {profile?.first_name || 'Non renseigné'}</p>
+                  <p><strong>Nom :</strong> {profile?.last_name || 'Non renseigné'}</p>
+                  <p><strong>Nom d’utilisateur :</strong> {profile?.username ? '@' + profile.username : 'Non défini'}</p>
+                  <p><strong>Niveau :</strong> {profile?.level || 'Non renseigné'}</p>
+                  <button type="button" onClick={() => setEditingProfile(true)}>
+                    Modifier mon profil
+                  </button>
+                </>
+              )}
             </div>
 
             <div className="dashboard-grid">
@@ -1059,6 +1646,12 @@ function App() {
                       <p><strong>Matière :</strong> {classe.subject}</p>
                       <p><strong>Niveau :</strong> {classe.level}</p>
                       <p><strong>Code :</strong> {classe.invite_code}</p>
+                      <p>
+                        <strong>Salle créée par :</strong>{' '}
+                        {classe.creator
+                          ? `${classe.creator.first_name || ''} ${classe.creator.last_name || ''}`.trim() || 'Membre IQ Éducation'
+                          : 'Membre IQ Éducation'}
+                      </p>
                       {classe.created_by === profile?.id && (
                         <div className="class-image-controls">
                           <p>Tu es responsable de cette classe.</p>
@@ -1105,6 +1698,50 @@ function App() {
               <section className="dashboard-card virtual-room">
                 <h2>Salle virtuelle : {selectedClass.name}</h2>
                 <p>Matière : {selectedClass.subject}</p>
+
+<div className="connected-members">                  <h3>
+                    Membres connectés ({connectedMembers.length})
+                    <p>État Supabase : {presenceStatus}</p>
+                  </h3>
+
+                  {connectedMembers.length === 0 ? (
+                    <p>Aucun membre connecté pour le moment.</p>
+                  ) : (
+                    <ul>
+                      {connectedMembers.map((member) => (
+                        <li key={member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                          {member.avatar_url ? (
+                            <img
+                              src={member.avatar_url}
+                              alt="Photo de profil"
+                              style={{ width: '46px', height: '46px', borderRadius: '50%', objectFit: 'cover' }}
+                            />
+                          ) : (
+                            <div
+                              style={{ width: '46px', height: '46px', borderRadius: '50%', background: '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}
+                            >
+                              {(member.first_name?.[0] || 'U').toUpperCase()}
+                            </div>
+                          )}
+
+                          <div>
+                            <span className="online-indicator"></span>
+                            <strong>
+                              {`${member.first_name || ''} ${member.last_name || ''}`.trim() || 'Étudiant'}
+                            </strong>
+                            {member.username && (
+                              <div>@{member.username}</div>
+                            )}
+                            {member.user_id === selectedClass.created_by && (
+                              <strong>Créateur</strong>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
 
                 <button
                   className="secondary"

@@ -1,0 +1,201 @@
+import { useState } from 'react'
+import './App.css'
+
+function App() {
+  const [page, setPage] = useState('home')
+  const [message, setMessage] = useState('')
+
+  const [form, setForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    level: '',
+  })
+
+  function updateForm(event) {
+    setForm({ ...form, [event.target.name]: event.target.value })
+    setMessage('')
+  }
+
+  function register(event) {
+    event.preventDefault()
+
+    if (form.password.length < 8) {
+      setMessage('Le mot de passe doit contenir au moins 8 caractères.')
+      return
+    }
+
+    if (form.password !== form.confirmPassword) {
+      setMessage('Les deux mots de passe ne correspondent pas.')
+      return
+    }
+
+    setMessage('Formulaire validé ! La création réelle du compte sera activée avec notre serveur.')
+  }
+
+  function login(event) {
+    event.preventDefault()
+    setMessage('Interface prête. La connexion réelle sera activée après la création du système de comptes.')
+  }
+
+  function openPage(name) {
+    setMessage('')
+    setPage(name)
+  }
+
+  return (
+    <div className="app">
+      <header className="navbar">
+        <button className="brand" onClick={() => openPage('home')}>
+          <span className="brand-icon">IQ</span>
+          <span>ÉDUCATION</span>
+        </button>
+
+        <nav>
+          <button onClick={() => openPage('home')}>Accueil</button>
+          <button onClick={() => openPage('login')}>Connexion</button>
+          <button className="nav-register" onClick={() => openPage('register')}>
+            Inscription
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        {page === 'home' && (
+          <section className="hero">
+            <div className="hero-text">
+              <span className="tag">LA PLATEFORME POUR APPRENDRE ENSEMBLE</span>
+              <h1>Apprendre ensemble.<br /><span>Réussir ensemble.</span></h1>
+              <p>
+                Rejoins une communauté d'étudiants qui partagent leurs
+                connaissances, expliquent leurs cours et progressent ensemble.
+              </p>
+              <div className="hero-buttons">
+                <button className="primary" onClick={() => openPage('register')}>
+                  Créer un compte
+                </button>
+                <button className="secondary" onClick={() => openPage('login')}>
+                  Se connecter
+                </button>
+              </div>
+            </div>
+
+            <div className="class-preview">
+              <div className="preview-top">
+                <span>IQ ÉDUCATION</span>
+                <span className="live">● CLASSE</span>
+              </div>
+              <div className="board">
+                <span>COURS DE MATHÉMATIQUES</span>
+                <h2>Équations</h2>
+                <p>ax + b = 0</p>
+                <p>x = −b / a</p>
+              </div>
+              <div className="preview-bottom">
+                <span>Apprendre</span>
+                <span>Partager</span>
+                <span>Progresser</span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {page === 'register' && (
+          <section className="auth-section">
+            <div className="auth-card">
+              <span className="tag">REJOINS LA COMMUNAUTÉ</span>
+              <h1>Créer un compte</h1>
+              <p className="auth-description">Inscris-toi pour commencer à apprendre avec les autres.</p>
+
+              <form onSubmit={register}>
+                <div className="two-fields">
+                  <label>
+                    Prénom
+                    <input name="firstName" value={form.firstName} onChange={updateForm} placeholder="Ton prénom" required />
+                  </label>
+                  <label>
+                    Nom
+                    <input name="lastName" value={form.lastName} onChange={updateForm} placeholder="Ton nom" required />
+                  </label>
+                </div>
+
+                <label>
+                  Adresse e-mail
+                  <input type="email" name="email" value={form.email} onChange={updateForm} placeholder="exemple@email.com" required />
+                </label>
+
+                <label>
+                  Niveau d'études
+                  <select name="level" value={form.level} onChange={updateForm} required>
+                    <option value="">Choisir ton niveau</option>
+                    <option>Collège</option>
+                    <option>Lycée</option>
+                    <option>Université</option>
+                    <option>Autre</option>
+                  </select>
+                </label>
+
+                <label>
+                  Mot de passe
+                  <input type="password" name="password" value={form.password} onChange={updateForm} placeholder="8 caractères minimum" minLength="8" required />
+                </label>
+
+                <label>
+                  Confirmer le mot de passe
+                  <input type="password" name="confirmPassword" value={form.confirmPassword} onChange={updateForm} placeholder="Répète ton mot de passe" required />
+                </label>
+
+                {message && <p className="form-message">{message}</p>}
+
+                <button className="primary full" type="submit">Valider mon inscription</button>
+              </form>
+
+              <p className="switch-text">
+                Tu as déjà un compte ? <button onClick={() => openPage('login')}>Se connecter</button>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {page === 'login' && (
+          <section className="auth-section">
+            <div className="auth-card login-card">
+              <span className="tag">BON RETOUR PARMI NOUS</span>
+              <h1>Connexion</h1>
+              <p className="auth-description">Accède à ton espace étudiant IQ Éducation.</p>
+
+              <form onSubmit={login}>
+                <label>
+                  Adresse e-mail
+                  <input type="email" name="email" value={form.email} onChange={updateForm} placeholder="Ton adresse e-mail" required />
+                </label>
+
+                <label>
+                  Mot de passe
+                  <input type="password" name="password" value={form.password} onChange={updateForm} placeholder="Ton mot de passe" required />
+                </label>
+
+                {message && <p className="form-message">{message}</p>}
+
+                <button className="primary full" type="submit">Se connecter</button>
+              </form>
+
+              <p className="switch-text">
+                Pas encore de compte ? <button onClick={() => openPage('register')}>S'inscrire</button>
+              </p>
+            </div>
+          </section>
+        )}
+      </main>
+
+      <footer>
+        <strong>IQ ÉDUCATION</strong>
+        <p>Apprendre ensemble. Expliquer. Comprendre. Réussir.</p>
+      </footer>
+    </div>
+  )
+}
+
+export default App

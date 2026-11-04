@@ -635,3 +635,38 @@ footer strong {
 .class-image-file-input {
   display: none;
 }
+
+/* IQ LIVE - Membres connectés */
+.connected-members {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 12px;
+  background: var(--card-background, #f8f9fa);
+}
+
+.connected-members h3 {
+  margin: 0 0 12px;
+}
+
+.connected-members ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.connected-members li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-color, #ddd);
+}
+
+.online-indicator {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #22a06b;
+}
