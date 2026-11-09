@@ -1,6 +1,135 @@
 import { useState, useEffect } from 'react'
 import { supabase } from './lib/supabase'
+import VideoRoom from './components/VideoRoom'
+import VirtualClassroom from './components/VirtualClassroom'
 import './App.css'
+
+function ModuleIcon({ name }) {
+  const commonProps = {
+    width: 25,
+    height: 25,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": true
+  }
+
+  switch (name) {
+    case "overview":
+      return <svg {...commonProps}>
+        <path d="M3 10.5 12 3l9 7.5" />
+        <path d="M5.5 9.5V21h13V9.5" />
+        <path d="M9.5 21v-6h5v6" />
+      </svg>
+
+    case "school":
+      return <svg {...commonProps}>
+        <path d="M4 21V5h16v16" />
+        <path d="M2 21h20" />
+        <path d="M8 9h2M14 9h2M8 13h2M14 13h2" />
+        <path d="M10 21v-4h4v4M9 5V3h6v2" />
+      </svg>
+
+    case "teachers":
+      return <svg {...commonProps}>
+        <circle cx="9" cy="7" r="3" />
+        <path d="M3 20v-2a6 6 0 0 1 12 0v2" />
+        <path d="M16 4.5a3 3 0 0 1 0 5.8" />
+        <path d="M18 14a5 5 0 0 1 3 4.5V20" />
+      </svg>
+
+    case "academy":
+      return <svg {...commonProps}>
+        <path d="m2 9 10-5 10 5-10 5L2 9Z" />
+        <path d="M6 11v5c3.5 3 8.5 3 12 0v-5" />
+        <path d="M22 9v7" />
+      </svg>
+
+    case "live":
+      return <svg {...commonProps}>
+        <rect x="3" y="6" width="13" height="12" rx="2" />
+        <path d="m16 10 5-3v10l-5-3" />
+        <path d="M7 3h5M9.5 3v3" />
+      </svg>
+
+    case "library":
+      return <svg {...commonProps}>
+        <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H11v17H5.5A2.5 2.5 0 0 0 3 22V5.5Z" />
+        <path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H13v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5Z" />
+        <path d="M6 7h2M15 7h3" />
+      </svg>
+
+    case "ai":
+      return <svg {...commonProps}>
+        <rect x="4" y="5" width="16" height="14" rx="3" />
+        <path d="M9 10h.01M15 10h.01M9 14c1.5 1.5 4.5 1.5 6 0" />
+        <path d="M8 2v3M16 2v3M8 19v3M16 19v3M2 9h2M2 15h2M20 9h2M20 15h2" />
+      </svg>
+
+    case "science":
+      return <svg {...commonProps}>
+        <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" />
+        <path d="M7 15h10M9 12h6" />
+        <circle cx="10" cy="17" r=".7" />
+        <circle cx="14" cy="16" r=".7" />
+      </svg>
+
+    case "community":
+      return <svg {...commonProps}>
+        <circle cx="9" cy="8" r="3" />
+        <circle cx="17" cy="9" r="2.5" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+        <path d="M15 15a5 5 0 0 1 6.5 5" />
+      </svg>
+
+    case "career":
+      return <svg {...commonProps}>
+        <rect x="3" y="7" width="18" height="13" rx="2" />
+        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        <path d="M3 12h18M10 12v2h4v-2" />
+      </svg>
+
+    case "progress":
+      return <svg {...commonProps}>
+        <path d="M3 3v18h18" />
+        <path d="m6 15 4-4 3 2 6-7" />
+        <path d="M14 6h5v5" />
+      </svg>
+
+    case "marketplace":
+      return <svg {...commonProps}>
+        <path d="M4 8h16l-1 12H5L4 8Z" />
+        <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+        <path d="M9 13v.01M15 13v.01" />
+      </svg>
+
+    case "pay":
+      return <svg {...commonProps}>
+        <rect x="2" y="5" width="20" height="14" rx="2.5" />
+        <path d="M2 10h20M6 15h4" />
+      </svg>
+
+    case "classes":
+      return <svg {...commonProps}>
+        <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" />
+      </svg>
+
+    case "professor3d":
+      return <svg {...commonProps}>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m4 7 8 6 8-6" />
+      </svg>
+
+    default:
+      return <svg {...commonProps}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 12h8M12 8v8" />
+      </svg>
+  }
+}
 
 function App() {
   const [page, setPage] = useState('home')
@@ -151,6 +280,9 @@ function App() {
         }
       }
     }
+
+    await chargerNombreMessagesNonLus()
+    await chargerConversations()
 
     setDirectMessagesLoading(false)
   }
@@ -1180,22 +1312,23 @@ function App() {
 
               <div className="module-grid">
                 {[
-                  { id: 'overview', icon: '🏠', name: 'Vue générale', desc: 'Retrouve ton espace éducatif.' },
-                  { id: 'school', icon: '🏫', name: 'IQ School', desc: 'Écoles, collèges et universités.' },
-                  { id: 'teachers', icon: '👨‍🏫', name: 'IQ Teachers', desc: 'Enseignants et accompagnement.' },
-                  { id: 'academy', icon: '🎓', name: 'IQ Academy', desc: 'Formations et compétences.' },
-                  { id: 'live', icon: '🎥', name: 'IQ Live', desc: 'Apprentissage en direct.' },
-                  { id: 'library', icon: '📚', name: 'IQ Library', desc: 'Livres et ressources éducatives.' },
-                  { id: 'ai', icon: '🤖', name: 'IQ AI', desc: 'Assistant pédagogique intelligent.' },
-                  { id: 'science', icon: '🔬', name: 'IQ Science', desc: 'Sciences et laboratoires virtuels.' },
-                  { id: 'community', icon: '🌍', name: 'IQ Community', desc: 'Échanger avec les apprenants.' },
-                  { id: 'career', icon: '🚀', name: 'IQ Career', desc: 'Orientation et métiers.' },
-                  { id: 'progress', icon: '📈', name: 'IQ Progress', desc: 'Suivre tes apprentissages.' },
-                  { id: 'marketplace', icon: '🛍️', name: 'IQ Marketplace', desc: 'Découvrir des cours.' },
-                  { id: 'pay', icon: '💳', name: 'IQ Pay', desc: 'Services et paiements sécurisés.' },
-                  { id: 'classes', icon: '💬', name: 'Mes classes', desc: 'Créer, rejoindre et discuter.' },
+                  { id: 'overview', icon: 'overview', name: 'Vue générale', desc: 'Retrouve ton espace éducatif.' },
+                  { id: 'school', icon: 'school', name: 'IQ School', desc: 'Écoles, collèges et universités.' },
+                  { id: 'teachers', icon: 'teachers', name: 'IQ Teachers', desc: 'Enseignants et accompagnement.' },
+                  { id: 'academy', icon: 'academy', name: 'IQ Academy', desc: 'Formations et compétences.' },
+                  { id: 'live', icon: 'live', name: 'IQ Live', desc: 'Apprentissage en direct.' },
+                  { id: 'library', icon: 'library', name: 'IQ Library', desc: 'Livres et ressources éducatives.' },
+                  { id: 'ai', icon: 'ai', name: 'IQ AI', desc: 'Assistant pédagogique intelligent.' },
+                  { id: 'science', icon: 'science', name: 'IQ Science', desc: 'Sciences et laboratoires virtuels.' },
+                  { id: 'community', icon: 'community', name: 'IQ Community', desc: 'Échanger avec les apprenants.' },
+                  { id: 'career', icon: 'career', name: 'IQ Career', desc: 'Orientation et métiers.' },
+                  { id: 'progress', icon: 'progress', name: 'IQ Progress', desc: 'Suivre tes apprentissages.' },
+                  { id: 'marketplace', icon: 'marketplace', name: 'IQ Marketplace', desc: 'Découvrir des cours.' },
+                  { id: 'pay', icon: 'pay', name: 'IQ Pay', desc: 'Services et paiements sécurisés.' },
+                  { id: 'classes', icon: 'classes', name: 'Mes classes', desc: 'Créer, rejoindre et discuter.' },
 
-    { id: 'messages', icon: '✉️', name: 'IQ Messages', desc: 'Discuter en privé avec les étudiants.' },
+    { id: 'professor3d', icon: 'professor3d', name: 'IQ Professeur 3D', desc: 'Apprendre avec un professeur virtuel.' },
+    { id: 'messages', icon: 'messages', name: 'IQ Messages', desc: 'Discuter en privé avec les étudiants.' },
                 ].map((item) => (
                   <button
                     type="button"
@@ -1203,27 +1336,76 @@ function App() {
                     className={activeModule === item.id ? 'module-card active' : 'module-card'}
                     onClick={() => setActiveModule(item.id)}
                   >
-                    <span className="module-icon">{item.icon}</span>
+                    <span className={`module-icon module-icon-${item.id}`}><ModuleIcon name={item.icon} /></span>
                     <strong>{item.name}</strong>
                     <span>{item.desc}</span>
                   </button>
                 ))}
               </div>
 
-              {activeModule !== 'overview' && (
+              {activeModule === 'live' ? (
+                <div className="iq-live-panel">
+                  <div className="iq-live-heading">
+                    <span className="tag">IQ LIVE</span>
+                    <h2>Apprentissage en direct</h2>
+                    <p>Retrouve tes camarades dans une salle virtuelle pour apprendre, expliquer et partager tes connaissances.</p>
+                  </div>
+
+                  <div className="iq-live-summary">
+                    <div>
+                      <strong>{classes.length}</strong>
+                      <span>Classe(s) disponible(s)</span>
+                    </div>
+                    <div>
+                      <strong>{selectedClass ? 'Active' : 'En attente'}</strong>
+                      <span>Etat de ta salle</span>
+                    </div>
+                  </div>
+
+                  {selectedClass ? (
+                    <div className="iq-live-current">
+                      <h3>Ta salle est deja selectionnee</h3>
+                      <p>{selectedClass.name} - {selectedClass.subject}</p>
+                      <p>La salle virtuelle et ses outils sont accessibles plus bas sur cette page.</p>
+                    </div>
+                  ) : classes.length > 0 ? (
+                    <div className="iq-live-current">
+                      <h3>Commencer une session</h3>
+                      <p>Tu peux ouvrir une salle existante et retrouver ses participants.</p>
+                      <button
+                        className="primary"
+                        type="button"
+                        onClick={() => ouvrirSalle(classes[0])}
+                      >
+                        Ouvrir une salle
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="iq-live-current">
+                      <h3>Aucune classe pour le moment</h3>
+                      <p>Commence par creer une classe ou rejoindre un groupe avec son code d'invitation.</p>
+                    </div>
+                  )}
+
+                  <p className="iq-live-note">
+                    Information : la video actuelle permet un apercu local de ta camera et de ton microphone. La visioconference entre plusieurs participants sera developpee dans une prochaine etape.
+                  </p>
+                </div>
+              ) : activeModule !== 'overview' && activeModule !== 'professor3d' ? (
                 <div className="module-notice">
                   <strong>
-                    {activeModule === 'classes' ? 'Mes classes virtuelles' :
-                     'Module sélectionné'}
+                    {activeModule === 'classes' ? 'Mes classes virtuelles' : 'Module selectionne'}
                   </strong>
                   <p>
                     {activeModule === 'classes'
-                      ? 'Tes outils de création, de participation et de discussion sont disponibles plus bas sur cette page.'
-                      : 'Cette section est prévue dans la prochaine phase de développement. Son interface et ses fonctionnalités seront construites progressivement.'}
+                      ? 'Tes outils de creation, de participation et de discussion sont disponibles plus bas sur cette page.'
+                      : 'Cette section est prevue dans la prochaine phase de developpement. Son interface et ses fonctionnalites seront construites progressivement.'}
                   </p>
                 </div>
-              )}
+              ) : null}
             </section>
+
+            {activeModule === 'professor3d' && <VirtualClassroom />}
 
             {activeModule === 'teachers' && (
               <section className="teacher-area">
@@ -1696,6 +1878,7 @@ function App() {
 
             {selectedClass && (
               <section className="dashboard-card virtual-room">
+    <VideoRoom classId={selectedClass.id} userId={profile?.id} displayName={`${profile?.first_name || ""} ${profile?.last_name || ""}`.trim()} />
                 <h2>Salle virtuelle : {selectedClass.name}</h2>
                 <p>Matière : {selectedClass.subject}</p>
 

@@ -1,0 +1,18 @@
+﻿# Secrets et variables d'environnement
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dépendances et compilations
+node_modules/
+dist/
+dist-ssr/
+*.log
+
+# Fichiers temporaires Supabase
+.supabase/
+supabase/.branches/
+supabase/.temp/
