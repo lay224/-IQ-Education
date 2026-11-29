@@ -1,0 +1,365 @@
+﻿.iq-classes {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  background: #fff;
+  color: #172033;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.05);
+}
+
+.iq-classes-header,
+.iq-classes-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.iq-classes-header h3,
+.iq-classes-section-title h4 {
+  margin: 5px 0;
+  color: #172033;
+}
+
+.iq-classes-header h3 { font-size: 1.35rem; }
+.iq-classes-section-title h4 { font-size: 1.05rem; }
+
+.iq-classes-header p,
+.iq-classes-section-title p {
+  margin: 5px 0 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.iq-classes-eyebrow {
+  color: #2563eb;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.iq-classes-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: #eff6ff;
+  font-size: 1.7rem;
+}
+
+.iq-classes-message {
+  padding: 12px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #1e40af;
+  overflow-wrap: anywhere;
+}
+
+.iq-classes-school-select,
+.iq-classes-form {
+  display: grid;
+  gap: 10px;
+}
+
+.iq-classes label {
+  color: #334155;
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.iq-classes input,
+.iq-classes select,
+.iq-classes textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.iq-classes input:focus,
+.iq-classes select:focus,
+.iq-classes textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+}
+
+.iq-classes-form {
+  padding: 17px;
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+  background: #f8fafc;
+}
+
+.iq-classes-form-grid,
+.iq-class-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.iq-classes-form-grid > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.iq-classes-actions,
+.iq-class-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.iq-classes button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 700;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.iq-classes button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.iq-classes-primary,
+.iq-class-inline-form button {
+  padding: 11px 15px;
+  background: #2563eb;
+  color: #fff;
+}
+
+.iq-classes-primary:hover,
+.iq-class-inline-form button:hover {
+  background: #1d4ed8;
+}
+
+.iq-classes-secondary {
+  padding: 11px 15px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.iq-classes-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.iq-classes-summary > div,
+.iq-class-detail-card {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #f8fafc;
+}
+
+.iq-classes-summary strong,
+.iq-class-detail-card strong {
+  color: #1d4ed8;
+  font-size: 1.4rem;
+}
+
+.iq-classes-summary span,
+.iq-class-detail-card h5 {
+  margin: 0;
+  color: #64748b;
+  font-size: .8rem;
+}
+
+.iq-classes-list-section,
+.iq-class-details {
+  display: grid;
+  gap: 13px;
+}
+
+.iq-classes-list {
+  display: grid;
+  gap: 10px;
+}
+
+.iq-class-card {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.iq-class-card.selected {
+  border-color: #60a5fa;
+  background: #f8fbff;
+}
+
+.iq-class-select {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 5px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.iq-class-card-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #eff6ff;
+  font-size: 1.25rem;
+}
+
+.iq-class-card-info {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.iq-class-card-info strong {
+  overflow-wrap: anywhere;
+}
+
+.iq-class-card-info small {
+  color: #64748b;
+}
+
+.iq-class-card-arrow {
+  color: #64748b;
+  font-size: 1.5rem;
+}
+
+.iq-class-card-actions {
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+.iq-class-card-actions button,
+.iq-class-subject button,
+.iq-class-assigned-list button {
+  padding: 7px 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: .78rem;
+}
+
+.iq-class-card-actions .danger {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.iq-class-details {
+  padding: 16px;
+  border: 1px solid #dbeafe;
+  border-radius: 15px;
+  background: #f8fbff;
+}
+
+.iq-class-detail-card {
+  background: #fff;
+}
+
+.iq-class-subjects,
+.iq-class-assignments,
+.iq-class-assignments section {
+  display: grid;
+  gap: 11px;
+}
+
+.iq-class-subjects h5,
+.iq-class-assignments h5 {
+  margin: 0;
+  color: #334155;
+  font-size: .95rem;
+}
+
+.iq-class-subject-list,
+.iq-class-assigned-list {
+  display: grid;
+  gap: 7px;
+}
+
+.iq-class-subject,
+.iq-class-assigned-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.iq-class-subject span,
+.iq-class-assigned-list span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.iq-class-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.iq-class-inline-form input,
+.iq-class-inline-form select {
+  flex: 1;
+  min-width: 0;
+}
+
+.iq-class-inline-form button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.iq-classes-empty,
+.iq-classes-loading {
+  padding: 14px;
+  border-radius: 11px;
+  background: #f1f5f9;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .iq-classes {
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .iq-classes-form-grid,
+  .iq-class-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .iq-class-inline-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .iq-class-inline-form button {
+    width: 100%;
+  }
+}

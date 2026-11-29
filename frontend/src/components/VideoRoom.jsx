@@ -27,8 +27,9 @@ export default function VideoRoom({ classId, userId, displayName }) {
   const [microphoneActive, setMicrophoneActive] = useState(false)
   const [isStarted, setIsStarted] = useState(false)
   const [error, setError] = useState('')
-  const [status, setStatus] = useState('Connexion Ã  la salle vidÃ©o...')
+  const [status, setStatus] = useState('Connexion à la salle vidéo...')
   const [remoteStreams, setRemoteStreams] = useState([])
+  const [remoteNames, setRemoteNames] = useState({})
 
   function envoyerSignal(payload) {
     const channel = channelRef.current
@@ -41,9 +42,10 @@ export default function VideoRoom({ classId, userId, displayName }) {
         ...payload,
         from: selfIdRef.current,
         user_id: userId,
+        display_name: displayName || 'Participant',
       },
     }).catch(err => {
-      console.error('IQ LIVE â€” Signalisation :', err)
+      console.error('IQ LIVE — Signalisation :', err)
     })
   }
 
@@ -68,6 +70,11 @@ export default function VideoRoom({ classId, userId, displayName }) {
 
     peersRef.current.delete(peerId)
     remoteStreamsRef.current.delete(peerId)
+    setRemoteNames(previous => {
+      const next = { ...previous }
+      delete next[peerId]
+      return next
+    })
     pendingCandidatesRef.current.delete(peerId)
     knownPeersRef.current.delete(peerId)
     makingOfferRef.current.delete(peerId)
@@ -111,14 +118,14 @@ export default function VideoRoom({ classId, userId, displayName }) {
     }
 
     pc.onconnectionstatechange = () => {
-      console.log('IQ LIVE â€” Connexion :', peerId, pc.connectionState)
+      console.log('IQ LIVE — Connexion :', peerId, pc.connectionState)
 
       if (pc.connectionState === 'connected') {
-        setStatus('VisioconfÃ©rence connectÃ©e')
+        setStatus('Visioconférence connectée')
       }
 
       if (pc.connectionState === 'failed') {
-        setStatus('Connexion vidÃ©o interrompue')
+        setStatus('Connexion vidéo interrompue')
         supprimerPair(peerId)
       }
     }
@@ -134,7 +141,7 @@ export default function VideoRoom({ classId, userId, displayName }) {
       try {
         await pc.addIceCandidate(new RTCIceCandidate(candidate))
       } catch (err) {
-        console.error('IQ LIVE â€” Candidat ICE :', err)
+        console.error('IQ LIVE — Candidat ICE :', err)
       }
     }
 
@@ -165,8 +172,8 @@ export default function VideoRoom({ classId, userId, displayName }) {
         description: pc.localDescription,
       })
     } catch (err) {
-      console.error('IQ LIVE â€” CrÃ©ation de lâ€™offre :', err)
-      setError('Impossible de dÃ©marrer une connexion vidÃ©o.')
+      console.error('IQ LIVE — Création de l’offre :', err)
+      setError('Impossible de démarrer une connexion vidéo.')
     } finally {
       makingOfferRef.current.delete(peerId)
     }
@@ -178,6 +185,13 @@ export default function VideoRoom({ classId, userId, displayName }) {
 
     const peerId = payload.from
     if (!peerId) return
+
+    if (payload.type !== 'leave' && payload.display_name) {
+      setRemoteNames(previous => ({
+        ...previous,
+        [peerId]: payload.display_name,
+      }))
+    }
 
     if (payload.type === 'join') {
       knownPeersRef.current.add(peerId)
@@ -234,8 +248,8 @@ export default function VideoRoom({ classId, userId, displayName }) {
           description: pc.localDescription,
         })
       } catch (err) {
-        console.error('IQ LIVE â€” RÃ©ception de lâ€™offre :', err)
-        setError('Une connexion vidÃ©o nâ€™a pas pu Ãªtre Ã©tablie.')
+        console.error('IQ LIVE — Réception de l’offre :', err)
+        setError('Une connexion vidéo n’a pas pu être établie.')
       }
 
       return
@@ -253,7 +267,7 @@ export default function VideoRoom({ classId, userId, displayName }) {
 
         await traiterCandidats(peerId, pc)
       } catch (err) {
-        console.error('IQ LIVE â€” RÃ©ception de la rÃ©ponse :', err)
+        console.error('IQ LIVE — Réception de la réponse :', err)
       }
 
       return
@@ -274,7 +288,7 @@ export default function VideoRoom({ classId, userId, displayName }) {
           new RTCIceCandidate(payload.candidate)
         )
       } catch (err) {
-        console.error('IQ LIVE â€” Ajout du candidat :', err)
+        console.error('IQ LIVE — Ajout du candidat :', err)
       }
     }
   }
@@ -299,12 +313,12 @@ export default function VideoRoom({ classId, userId, displayName }) {
         if (actif) recevoirSignal(payload)
       })
       .subscribe(channelStatus => {
-        console.log('IQ LIVE â€” Canal vidÃ©o :', channelStatus)
+        console.log('IQ LIVE — Canal vidéo :', channelStatus)
 
         if (!actif) return
 
         if (channelStatus === 'SUBSCRIBED') {
-          setStatus('ConnectÃ© Ã  la salle vidÃ©o')
+          setStatus('Connecté à la salle vidéo')
 
           envoyerSignal({
             type: 'join',
@@ -313,7 +327,7 @@ export default function VideoRoom({ classId, userId, displayName }) {
           channelStatus === 'CHANNEL_ERROR' ||
           channelStatus === 'TIMED_OUT'
         ) {
-          setStatus('Erreur de connexion vidÃ©o')
+          setStatus('Erreur de connexion vidéo')
         }
       })
 
@@ -346,7 +360,7 @@ export default function VideoRoom({ classId, userId, displayName }) {
 
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('La camÃ©ra nÃ©cessite HTTPS ou localhost.')
+        throw new Error('La caméra nécessite HTTPS ou localhost.')
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -374,10 +388,10 @@ export default function VideoRoom({ classId, userId, displayName }) {
         }
       }
     } catch (err) {
-      console.error('IQ LIVE â€” AccÃ¨s camÃ©ra :', err)
+      console.error('IQ LIVE — Accès caméra :', err)
       setError(
         err.message ||
-        'Impossible dâ€™accÃ©der Ã  la camÃ©ra ou au microphone. VÃ©rifie les autorisations.'
+        'Impossible d’accéder à la caméra ou au microphone. Vérifie les autorisations.'
       )
     }
   }
@@ -424,13 +438,16 @@ export default function VideoRoom({ classId, userId, displayName }) {
     setMicrophoneActive(false)
     setIsStarted(false)
     setError('')
-    setStatus('CamÃ©ra arrÃªtÃ©e')
+    setStatus('Caméra arrêtée')
   }
 
   return (
     <section className="dashboard-card iq-video-room">
-      <h2>IQ VidÃ©o â€” {displayName || 'Participant'}</h2>
+      <h2>IQ Vidéo — {displayName || 'Participant'}</h2>
       <p>{status}</p>
+      <p className="iq-video-participant-count">
+        Participants vidéo : {remoteStreams.length + (isStarted ? 1 : 0)}
+      </p>
 
       <div className="iq-video-grid">
         <div className="iq-video-tile">
@@ -447,6 +464,7 @@ export default function VideoRoom({ classId, userId, displayName }) {
           <RemoteVideo
             key={remote.id}
             stream={remote.stream}
+            name={remoteNames[remote.id] || 'Participant'}
           />
         ))}
       </div>
@@ -459,12 +477,12 @@ export default function VideoRoom({ classId, userId, displayName }) {
 
       {!isStarted ? (
         <button type="button" onClick={demarrerCamera}>
-          Activer camÃ©ra et microphone
+          Activer caméra et microphone
         </button>
       ) : (
         <div className="iq-video-controls">
           <button type="button" onClick={basculerCamera}>
-            {cameraActive ? 'DÃ©sactiver camÃ©ra' : 'Activer camÃ©ra'}
+            {cameraActive ? 'Désactiver caméra' : 'Activer caméra'}
           </button>
 
           <button type="button" onClick={basculerMicrophone}>
@@ -472,7 +490,7 @@ export default function VideoRoom({ classId, userId, displayName }) {
           </button>
 
           <button type="button" onClick={quitterVisio}>
-            Quitter la visioconfÃ©rence
+            Quitter la visioconférence
           </button>
         </div>
       )}
@@ -480,14 +498,14 @@ export default function VideoRoom({ classId, userId, displayName }) {
       <AIProfessorPanel classId={classId} />
       <Whiteboard classId={classId} userId={userId} />
       <p className="iq-video-info">
-        La connexion directe dÃ©pend du rÃ©seau des participants.
-        Certains rÃ©seaux mobiles nÃ©cessiteront un serveur TURN.
+        La connexion directe dépend du réseau des participants.
+        Certains réseaux mobiles nécessiteront un serveur TURN.
       </p>
     </section>
   )
 }
 
-function RemoteVideo({ stream }) {
+function RemoteVideo({ stream, name }) {
   const videoRef = useRef(null)
 
   useEffect(() => {
@@ -509,7 +527,7 @@ function RemoteVideo({ stream }) {
         autoPlay
         playsInline
       />
-      <span>Participant</span>
+      <span>{name}</span>
     </div>
   )
 }

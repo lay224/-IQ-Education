@@ -1,0 +1,1424 @@
+.iq-career {
+  --career-primary: #2563eb;
+  --career-text: #172033;
+  --career-muted: #64748b;
+  --career-border: #e2e8f0;
+  width: 100%;
+  padding: 24px 0 40px;
+  color: var(--career-text);
+}
+
+.iq-career-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 5vw, 42px);
+  border-radius: 24px;
+  background: linear-gradient(130deg, #eff6ff 0%, #e0f2fe 55%, #f0fdfa 100%);
+  border: 1px solid #dbeafe;
+}
+
+.iq-career-hero-content {
+  max-width: 680px;
+}
+
+.iq-career-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.iq-career-hero h1 {
+  margin: 0;
+  color: #172554;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.15;
+}
+
+.iq-career-hero p {
+  max-width: 600px;
+  margin: 14px 0 0;
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.iq-career-hero-icon {
+  display: grid;
+  flex: 0 0 104px;
+  width: 104px;
+  height: 104px;
+  place-items: center;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 48px;
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.08);
+}
+
+.iq-career-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 34px;
+}
+
+.iq-career-stats article {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--career-border);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.iq-career-stats strong {
+  color: var(--career-primary);
+  font-size: 25px;
+}
+
+.iq-career-stats span {
+  color: var(--career-muted);
+  font-size: 13px;
+}
+
+.iq-career-section-heading {
+  margin-bottom: 18px;
+}
+
+.iq-career-section-heading h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.iq-career-section-heading p {
+  margin: 7px 0 0;
+  color: var(--career-muted);
+  font-size: 14px;
+}
+
+.iq-career-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 250px);
+  gap: 12px;
+}
+
+.iq-career-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 15px;
+  border: 1px solid var(--career-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.iq-career-search input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.iq-career-filters select {
+  min-width: 0;
+  height: 50px;
+  padding: 0 13px;
+  border: 1px solid var(--career-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--career-text);
+  font: inherit;
+}
+
+.iq-career-results {
+  margin: 17px 0;
+  color: var(--career-muted);
+  font-size: 13px;
+}
+
+.iq-career-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.iq-career-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--career-border);
+  border-radius: 18px;
+  background: #fff;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.iq-career-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+}
+
+.iq-career-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 17px;
+}
+
+.iq-career-card-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  background: #eff6ff;
+  font-size: 25px;
+}
+
+.iq-career-domain {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.iq-career-card h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.iq-career-card > p {
+  margin: 10px 0 15px;
+  color: var(--career-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.iq-career-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.iq-career-skills span {
+  padding: 6px 9px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #1e40af;
+  font-size: 11px;
+}
+
+.iq-career-details-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.iq-career-details-button:hover {
+  background: #dbeafe;
+}
+
+.iq-career-empty {
+  padding: 45px 20px;
+  border: 1px dashed var(--career-border);
+  border-radius: 18px;
+  text-align: center;
+}
+
+.iq-career-empty > span {
+  font-size: 32px;
+}
+
+.iq-career-empty h3 {
+  margin: 12px 0 6px;
+}
+
+.iq-career-empty p {
+  color: var(--career-muted);
+}
+
+.iq-career-empty button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--career-primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+.iq-career-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+.iq-career-modal {
+  position: relative;
+  width: min(100%, 620px);
+  max-height: min(85vh, 760px);
+  overflow-y: auto;
+  padding: 30px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.2);
+}
+
+.iq-career-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.iq-career-modal-icon {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 38px;
+}
+
+.iq-career-modal h2 {
+  margin: 12px 0;
+  font-size: 26px;
+}
+
+.iq-career-modal h3 {
+  margin: 22px 0 10px;
+  font-size: 16px;
+}
+
+.iq-career-modal p,
+.iq-career-modal li {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.iq-career-modal ul {
+  padding-left: 20px;
+}
+
+.iq-career-disclaimer {
+  margin-top: 22px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 12px !important;
+}
+
+@media (max-width: 950px) {
+  .iq-career-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .iq-career {
+    padding-top: 14px;
+  }
+
+  .iq-career-hero {
+    padding: 22px;
+    border-radius: 18px;
+  }
+
+  .iq-career-hero-icon {
+    display: none;
+  }
+
+  .iq-career-stats {
+    gap: 8px;
+  }
+
+  .iq-career-stats article {
+    padding: 13px 10px;
+  }
+
+  .iq-career-stats strong {
+    font-size: 20px;
+  }
+
+  .iq-career-stats span {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .iq-career-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .iq-career-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .iq-career-modal {
+    padding: 24px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iq-career-card {
+    transition: none;
+  }
+}
+
+
+/* Questionnaire d'orientation IQ Career */
+.iq-career-orientation {
+  margin: 30px 0 38px;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid #dbeafe;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #f8fbff, #ffffff);
+}
+
+.iq-career-orientation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.iq-career-orientation-heading h2 {
+  margin: 0;
+  color: #172554;
+  font-size: clamp(21px, 3vw, 28px);
+}
+
+.iq-career-orientation-heading p {
+  margin: 9px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.iq-career-orientation-icon {
+  display: grid;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 18px;
+  background: #eaf2ff;
+  font-size: 30px;
+}
+
+.iq-career-question {
+  min-width: 0;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+}
+
+.iq-career-question > label,
+.iq-career-question legend {
+  display: block;
+  margin-bottom: 12px;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.iq-career-question select {
+  width: 100%;
+  max-width: 360px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.iq-career-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.iq-career-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.iq-career-option:has(input:checked) {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.iq-career-option input {
+  flex: 0 0 auto;
+  accent-color: #2563eb;
+}
+
+.iq-career-orientation-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 390px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 11px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.iq-career-orientation-submit:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.iq-career-orientation-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.iq-career-recommendations {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #dbeafe;
+}
+
+.iq-career-recommendations h3 {
+  margin: 0 0 8px;
+  color: #172554;
+  font-size: 21px;
+}
+
+.iq-career-recommendations-note {
+  margin: 0 0 18px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.iq-career-recommendations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.iq-career-recommendation {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.iq-career-match-score {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.iq-career-first-action {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-left: 3px solid #2563eb;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.iq-career-first-action strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #1e3a8a;
+}
+
+.iq-career-first-action p {
+  margin: 0;
+}
+
+.iq-career-recommendation h4 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.iq-career-recommendation > p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.iq-career-recommendation ul {
+  padding-left: 18px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.iq-career-recommendation .iq-career-details-button {
+  margin-top: auto;
+}
+
+.iq-career-no-recommendation {
+  padding: 15px;
+  border-radius: 10px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .iq-career-options,
+  .iq-career-recommendations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .iq-career-orientation-heading {
+    align-items: flex-start;
+  }
+
+  .iq-career-orientation-icon {
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+  }
+}
+
+
+/* Parcours d'études internationaux IQ Career */
+.iq-career-international-path {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--iq-career-border, rgba(100, 116, 139, 0.22));
+  border-radius: 18px;
+  background: var(--iq-career-panel, rgba(148, 163, 184, 0.06));
+}
+
+.iq-career-international-path > label {
+  display: block;
+  margin: 12px 0 8px;
+  font-weight: 600;
+}
+
+.iq-career-country-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  border-radius: 10px;
+  background: var(--iq-career-input-bg, transparent);
+  color: inherit;
+  font: inherit;
+}
+
+.iq-career-pathway-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.iq-career-pathway-list article {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(100, 116, 139, 0.08);
+}
+
+.iq-career-pathway-list strong {
+  display: block;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.iq-career-pathway-list p,
+.iq-career-country-advice {
+  margin: 0;
+  line-height: 1.65;
+  font-size: 0.92rem;
+}
+
+.iq-career-country-advice {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(100, 116, 139, 0.2);
+}
+
+@media (max-width: 720px) {
+  .iq-career-pathway-list {
+    grid-template-columns: 1fr;
+  }
+
+  .iq-career-international-path {
+    padding: 15px;
+  }
+}
+
+
+/* Conseils personnalisés par métier */
+.iq-career-personal-advice {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.iq-career-personal-advice > h3 {
+  margin-bottom: 2px;
+}
+
+.iq-career-advice-card {
+  padding: 16px;
+  border: 1px solid rgba(100, 116, 139, 0.18);
+  border-radius: 14px;
+  background: rgba(100, 116, 139, 0.06);
+}
+
+.iq-career-advice-card > strong {
+  display: block;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.iq-career-advice-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.iq-career-advice-tags span {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.10);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.iq-career-first-step p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+
+/* Métiers favoris IQ Career */
+.iq-career-favorites {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #dbeafe;
+  border-radius: 18px;
+  background: #f8fbff;
+}
+
+.iq-career-favorites-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.iq-career-favorites-heading h2 {
+  margin: 0;
+  color: #172554;
+  font-size: 18px;
+}
+
+.iq-career-favorites-heading p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.iq-career-favorites-heading > span {
+  color: #d69e18;
+  font-size: 28px;
+}
+
+.iq-career-favorites-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.iq-career-favorite-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.iq-career-favorite-name,
+.iq-career-favorite-remove,
+.iq-career-favorite-button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.iq-career-favorite-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.iq-career-favorite-remove {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+}
+
+.iq-career-favorite-button {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #64748b;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.iq-career-favorite-button.is-favorite {
+  border-color: #f5d78e;
+  background: #fff8e6;
+  color: #b7791f;
+}
+
+.iq-career-favorite-button:focus-visible,
+.iq-career-favorite-name:focus-visible,
+.iq-career-favorite-remove:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .iq-career-favorites-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Filtre du catalogue : tous les métiers / favoris */
+.iq-career-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 14px;
+}
+
+.iq-career-filter-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 15px;
+  border: 1px solid var(--career-border);
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.iq-career-filter-tab span {
+  display: inline-grid;
+  min-width: 23px;
+  height: 23px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+}
+
+.iq-career-filter-tab.is-active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.iq-career-filter-tab.is-active span {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.iq-career-filter-tab:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+
+/* Comparateur de métiers IQ Career */
+.iq-career-compare-action {
+  margin-top: 12px;
+}
+
+.iq-career-compare-button {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--iq-career-border, #dbe3ee);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.iq-career-compare-button:hover:not(:disabled),
+.iq-career-compare-button.is-selected {
+  border-color: #2563eb;
+  background: rgba(37, 99, 235, 0.09);
+}
+
+.iq-career-compare-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.iq-career-comparison {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--iq-career-border, #dbe3ee);
+  border-radius: 16px;
+  background: var(--iq-career-surface, #fff);
+}
+
+.iq-career-comparison-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.iq-career-comparison-header h2 {
+  margin: 0 0 6px;
+}
+
+.iq-career-comparison-header p,
+.iq-career-comparison-hint {
+  margin: 0;
+  color: var(--iq-career-muted, #64748b);
+}
+
+.iq-career-comparison-clear,
+.iq-career-comparison-metier button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: rgba(100, 116, 139, 0.12);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.iq-career-comparison-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.iq-career-comparison-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.iq-career-comparison-table th,
+.iq-career-comparison-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--iq-career-border, #dbe3ee);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.iq-career-comparison-table thead th {
+  background: rgba(100, 116, 139, 0.06);
+}
+
+.iq-career-comparison-table tbody th {
+  width: 150px;
+  font-weight: 600;
+}
+
+.iq-career-comparison-table ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.iq-career-comparison-metier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .iq-career-comparison {
+    padding: 14px;
+  }
+
+  .iq-career-comparison-header {
+    flex-direction: column;
+  }
+}
+
+
+/* Itinéraire personnalisé IQ Career */
+.iq-career-personal-roadmap {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid rgba(100, 116, 139, 0.2);
+  border-radius: 18px;
+  background: rgba(100, 116, 139, 0.045);
+}
+
+.iq-career-personal-roadmap > h3 {
+  margin: 0 0 8px;
+}
+
+.iq-career-roadmap-intro {
+  margin: 0 0 18px;
+  color: var(--iq-career-muted, #64748b);
+  line-height: 1.6;
+}
+
+.iq-career-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.iq-career-roadmap-step {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(100, 116, 139, 0.18);
+  border-radius: 14px;
+  background: var(--iq-career-card, rgba(255, 255, 255, 0.75));
+}
+
+.iq-career-roadmap-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+  font-weight: 800;
+}
+
+.iq-career-roadmap-step h4 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.iq-career-roadmap-step p {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.iq-career-roadmap-country {
+  margin-top: 14px;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 850px) {
+  .iq-career-roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .iq-career-personal-roadmap {
+    padding: 14px;
+  }
+
+  .iq-career-roadmap-step {
+    padding: 14px;
+  }
+}
+
+
+/* Progression interactive du projet professionnel */
+.iq-career-roadmap-progress {
+  margin: 18px 0 22px;
+  padding: 16px;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 14px;
+  background: rgba(59, 130, 246, 0.055);
+}
+
+.iq-career-roadmap-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.iq-career-roadmap-progress-heading span {
+  font-weight: 800;
+  color: #2563eb;
+  font-variant-numeric: tabular-nums;
+}
+
+.iq-career-roadmap-progress-bar {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  accent-color: #2563eb;
+}
+
+.iq-career-roadmap-progress-note {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.iq-career-roadmap-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(100, 116, 139, 0.16);
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.iq-career-roadmap-check input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: #2563eb;
+}
+
+
+/* Tableau de bord IQ Career : progression des métiers favoris */
+.iq-career-dashboard {
+  border: 1px solid var(--iq-career-border, #dbe3ee);
+  border-radius: 20px;
+  padding: 20px;
+  background: var(--iq-career-surface, #fff);
+}
+
+.iq-career-favorite-progress {
+  flex: 1;
+  min-width: 110px;
+  max-width: 230px;
+  display: grid;
+  gap: 7px;
+  margin: 0 10px;
+}
+
+.iq-career-favorite-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--iq-career-muted, #64748b);
+}
+
+.iq-career-favorite-progress-label strong {
+  color: var(--iq-career-text, #334155);
+  white-space: nowrap;
+}
+
+.iq-career-favorite-progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  accent-color: #2563eb;
+}
+
+.iq-career-favorite-progress progress::-webkit-progress-bar {
+  background: #e8edf5;
+  border-radius: 999px;
+}
+
+.iq-career-favorite-progress progress::-webkit-progress-value {
+  background: #2563eb;
+  border-radius: 999px;
+}
+
+.iq-career-favorite-progress progress::-moz-progress-bar {
+  background: #2563eb;
+  border-radius: 999px;
+}
+
+@media (max-width: 620px) {
+  .iq-career-dashboard {
+    padding: 14px;
+  }
+
+  .iq-career-favorite-item {
+    flex-wrap: wrap;
+  }
+
+  .iq-career-favorite-progress {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+    margin: 5px 0 0;
+  }
+}
+
+/* Historique des parcours IQ Career */
+.iq-career-completed-section {
+  margin: 28px 0;
+  padding: 22px;
+  border: 1px solid #dbeafe;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f8fbff, #eef6ff);
+}
+
+.iq-career-completed-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.iq-career-completed-heading h2 {
+  margin: 0 0 6px;
+  color: #172554;
+}
+
+.iq-career-completed-heading p {
+  margin: 0;
+  color: #64748b;
+}
+
+.iq-career-completed-heading > span {
+  font-size: 30px;
+}
+
+.iq-career-completed-list {
+  display: grid;
+  gap: 12px;
+}
+
+.iq-career-completed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.iq-career-completed-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.iq-career-completed-info > span {
+  font-size: 26px;
+}
+
+.iq-career-completed-info h3 {
+  margin: 0 0 4px;
+  color: #0f172a;
+  font-size: 16px;
+}
+
+.iq-career-completed-info p {
+  margin: 0 0 5px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.iq-career-completed-date {
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.iq-career-completed-open {
+  flex-shrink: 0;
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.iq-career-completed-open:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 600px) {
+  .iq-career-completed-section {
+    padding: 16px;
+  }
+
+  .iq-career-completed-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .iq-career-completed-open {
+    width: 100%;
+  }
+}
+
+
+/* Rapport d'orientation IQ Career */
+.iq-career-export-report {
+  display: block;
+  margin: 18px auto;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #2563eb;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.iq-career-print-report {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .iq-career-print-report,
+  .iq-career-print-report * {
+    visibility: visible !important;
+  }
+
+  .iq-career-print-report {
+    display: block !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    color: #111827 !important;
+    background: white !important;
+    font-family: Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.6;
+  }
+
+  .iq-career-print-report h1 {
+    font-size: 24pt;
+  }
+
+  .iq-career-print-report h2 {
+    margin-top: 20px;
+    border-bottom: 1px solid #d1d5db;
+  }
+
+  .iq-career-print-report li {
+    margin: 5px 0;
+  }
+}

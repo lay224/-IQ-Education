@@ -1,0 +1,50 @@
+ .iq-pay {
+  max-width: 1180px; margin: 0 auto; padding: 28px clamp(14px, 3vw, 32px) 42px;
+  color: var(--text-primary, #172033);
+}
+.iq-pay-header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:28px; border-radius:24px; background:linear-gradient(135deg,#102b55,#2458a5); color:#fff; }
+.iq-pay-eyebrow { font-size:.75rem; letter-spacing:.12em; opacity:.8; font-weight:700; }
+.iq-pay-header h1 { margin:8px 0; font-size:clamp(2rem,5vw,3rem); }
+.iq-pay-header p { margin:0; max-width:650px; color:#e4edff; }
+.iq-pay-header-icon { font-size:3rem; }
+.iq-pay-notice { display:flex; flex-direction:column; gap:5px; margin:20px 0; padding:16px 18px; border:1px solid #e8c875; border-radius:14px; background:#fff8e5; color:#6b4b08; }
+.iq-pay-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:20px 0 30px; }
+.iq-pay-summary article { display:flex; flex-direction:column; gap:9px; padding:18px; border:1px solid var(--border-color,#e4e8ef); border-radius:16px; background:var(--card-background,#fff); }
+.iq-pay-summary article span { color:var(--text-secondary,#657087); font-size:.9rem; }
+.iq-pay-summary article strong { font-size:1.5rem; }
+.iq-pay-summary .iq-pay-status { font-size:1rem; color:#a66b00; }
+.iq-pay-section { margin-top:28px; }
+.iq-pay-section-heading { display:flex; justify-content:space-between; align-items:end; gap:16px; margin-bottom:16px; }
+.iq-pay-section h2 { margin:0 0 6px; font-size:1.35rem; }
+.iq-pay-section p { margin:0; color:var(--text-secondary,#657087); }
+.iq-pay-filter select { padding:10px 12px; border:1px solid var(--border-color,#dce2eb); border-radius:10px; background:var(--card-background,#fff); color:inherit; }
+.iq-pay-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.iq-pay-card { display:flex; flex-direction:column; padding:20px; border:1px solid var(--border-color,#e4e8ef); border-radius:18px; background:var(--card-background,#fff); }
+.iq-pay-card-icon { font-size:1.8rem; margin-bottom:12px; }
+.iq-pay-pill { align-self:flex-start; padding:5px 9px; border-radius:999px; background:#f2f4f8; color:#5c6678; font-size:.75rem; }
+.iq-pay-card h3 { margin:14px 0 8px; font-size:1.08rem; }
+.iq-pay-card p { min-height:44px; line-height:1.5; }
+.iq-pay-card-bottom { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; }
+.iq-pay-card-bottom button { border:0; border-radius:10px; padding:10px 14px; background:#2458a5; color:#fff; cursor:pointer; font-weight:700; }
+.iq-pay-card-bottom button:hover { background:#183f7b; }
+.iq-pay-confirmation { position:relative; margin-top:20px; padding:20px; border:1px solid #b9d7c2; border-radius:16px; background:#f0faf3; color:#205a32; }
+.iq-pay-confirmation h2 { margin:0 0 8px; }
+.iq-pay-confirmation p { margin:5px 0; }
+.iq-pay-confirmation-note { font-weight:700; }
+.iq-pay-close { position:absolute; right:12px; top:10px; border:0; background:transparent; font-size:1.5rem; cursor:pointer; color:inherit; }
+.iq-pay-empty { margin-top:15px; padding:20px; border:1px dashed var(--border-color,#dce2eb); border-radius:14px; color:var(--text-secondary,#657087); text-align:center; }
+.iq-pay-history ul { list-style:none; padding:0; margin:16px 0 0; }
+.iq-pay-history li { display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid var(--border-color,#e4e8ef); }
+.iq-pay-history li div { display:flex; flex-direction:column; gap:4px; }
+.iq-pay-history small { color:var(--text-secondary,#657087); }
+.iq-pay-history li > span { max-width:55%; font-size:.82rem; color:#8b620c; text-align:right; }
+.iq-pay .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+@media (max-width:850px) { .iq-pay-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) {
+  .iq-pay-header { padding:21px; } .iq-pay-header-icon { font-size:2rem; }
+  .iq-pay-summary { grid-template-columns:1fr; }
+  .iq-pay-section-heading { align-items:stretch; flex-direction:column; }
+  .iq-pay-grid { grid-template-columns:1fr; }
+  .iq-pay-history li { flex-direction:column; }
+  .iq-pay-history li > span { max-width:none; text-align:left; }
+}

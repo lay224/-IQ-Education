@@ -1,0 +1,221 @@
+﻿.iq-school-manager {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--border-color, #e5eaf1);
+  border-radius: 20px;
+  background: var(--card-bg, #fff);
+  color: var(--text-primary, #172033);
+}
+.iq-school-manager-heading,
+.iq-school-manager-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.iq-school-manager-eyebrow {
+  color: #2563a6;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+.iq-school-manager-heading h3,
+.iq-school-manager-editor h4 {
+  margin: 6px 0;
+  font-size: 21px;
+}
+.iq-school-manager-heading p {
+  margin: 0;
+  color: var(--text-secondary, #64748b);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.iq-school-manager-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: #edf5ff;
+  font-size: 29px;
+}
+.iq-school-manager-message {
+  padding: 12px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 11px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 13px;
+}
+.iq-school-manager-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+.iq-school-manager-card {
+  overflow: hidden;
+  border: 1px solid var(--border-color, #e5eaf1);
+  border-radius: 15px;
+  background: var(--card-bg, #fff);
+}
+.iq-school-manager-cover {
+  height: 105px;
+  overflow: hidden;
+  background: linear-gradient(120deg, #123b70, #4389c8);
+}
+.iq-school-manager-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.iq-school-manager-card-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+}
+.iq-school-manager-logo,
+.iq-school-manager-logo-placeholder {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #edf5ff;
+}
+.iq-school-manager-logo-placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+}
+.iq-school-manager-card-info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+.iq-school-manager-card-info strong {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.iq-school-manager-card-info span {
+  color: var(--text-secondary, #64748b);
+  font-size: 11px;
+}
+.iq-school-manager-card button,
+.iq-school-manager-actions button {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #2563a6;
+  color: white;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.iq-school-manager-empty {
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--input-bg, #f8fafc);
+  color: var(--text-secondary, #64748b);
+  text-align: center;
+}
+.iq-school-manager-editor {
+  display: grid;
+  gap: 18px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color, #e5eaf1);
+}
+.iq-school-manager-close {
+  padding: 8px 12px;
+  border: 1px solid var(--border-color, #dbe3ed);
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.iq-school-manager-images {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 15px;
+}
+.iq-school-manager-images label,
+.iq-school-manager-fields label {
+  display: grid;
+  gap: 8px;
+  color: var(--text-secondary, #475569);
+  font-size: 13px;
+  font-weight: 700;
+}
+.iq-school-manager-images label {
+  align-content: start;
+  padding: 13px;
+  border: 1px solid var(--border-color, #e5eaf1);
+  border-radius: 12px;
+}
+.iq-school-manager-images img {
+  width: 100%;
+  height: 110px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.iq-school-manager-images img.logo-preview {
+  width: 100px;
+  height: 100px;
+}
+.iq-school-manager-images small {
+  color: var(--text-secondary, #64748b);
+  font-weight: 400;
+}
+.iq-school-manager-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.iq-school-manager-fields label.full {
+  grid-column: 1 / -1;
+}
+.iq-school-manager-fields input,
+.iq-school-manager-fields textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--border-color, #dbe3ed);
+  border-radius: 9px;
+  background: var(--input-bg, #fff);
+  color: var(--text-primary, #172033);
+  font: inherit;
+  font-weight: 400;
+}
+.iq-school-manager-fields textarea {
+  resize: vertical;
+}
+.iq-school-manager-fields input:focus,
+.iq-school-manager-fields textarea:focus {
+  outline: 2px solid rgba(37, 99, 166, .2);
+  border-color: #3984ce;
+}
+.iq-school-manager-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.iq-school-manager-actions button.secondary {
+  border: 1px solid var(--border-color, #dbe3ed);
+  background: transparent;
+  color: var(--text-primary, #172033);
+}
+.iq-school-manager-actions button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+@media (max-width: 600px) {
+  .iq-school-manager { padding: 15px; }
+  .iq-school-manager-images,
+  .iq-school-manager-fields { grid-template-columns: 1fr; }
+  .iq-school-manager-fields label.full { grid-column: auto; }
+  .iq-school-manager-card-body { flex-wrap: wrap; }
+  .iq-school-manager-card-body button { width: 100%; }
+}

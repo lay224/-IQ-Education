@@ -594,7 +594,7 @@ footer strong {
 }
 
 
-/* Commandes de gestion de lâ€™image des groupes */
+/* Commandes de gestion de l’image des groupes */
 .class-image-controls {
   display: flex;
   flex-wrap: wrap;
@@ -636,7 +636,7 @@ footer strong {
   display: none;
 }
 
-/* IQ LIVE - Membres connectÃ©s */
+/* IQ LIVE - Membres connectés */
 .connected-members {
   margin: 20px 0;
   padding: 16px;
@@ -763,7 +763,7 @@ footer strong {
   --iq-shadow: 0 8px 28px rgba(20, 43, 80, 0.07);
 }
 
-/* Fond gÃ©nÃ©ral */
+/* Fond général */
 .app {
   min-height: 100vh;
   color: var(--iq-text);
@@ -1107,7 +1107,7 @@ footer strong {
   border-radius: 13px;
 }
 
-/* Membres connectÃ©s */
+/* Membres connectés */
 .connected-members {
   background: #f7faff;
   border: 1px solid var(--iq-border);
@@ -1119,7 +1119,7 @@ footer strong {
   box-shadow: 0 0 0 3px rgba(22, 160, 133, 0.12);
 }
 
-/* Adaptation aux Ã©crans mobiles */
+/* Adaptation aux écrans mobiles */
 @media (max-width: 768px) {
   .navbar {
     position: relative;
@@ -1229,7 +1229,7 @@ footer strong {
   box-shadow: 0 7px 15px rgba(31,95,212,.13);
 }
 
-/* Une identitÃ© colorÃ©e par fonctionnalitÃ© */
+/* Une identité colorée par fonctionnalité */
 .module-icon-overview {
   color: #2563eb;
   background: linear-gradient(145deg, #eaf2ff, #d8e6ff);
@@ -1368,7 +1368,7 @@ footer strong {
   outline: 2px solid #c9dcff;
 }
 
-/* Cartes gÃ©nÃ©rales */
+/* Cartes générales */
 .dashboard-profile,
 .dashboard-card {
   border: 1px solid #e3eaf5;
@@ -1475,7 +1475,7 @@ footer strong {
   font-weight: 700;
 }
 
-/* Adaptation aux tÃ©lÃ©phones */
+/* Adaptation aux téléphones */
 @media (max-width: 600px) {
   .profile-avatar-area {
     align-items: center;
@@ -1521,7 +1521,7 @@ footer strong {
   -webkit-backdrop-filter: blur(16px);
 }
 
-/* IdentitÃ© et logo IQ Ã‰ducation */
+/* Identité et logo IQ Éducation */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -1595,7 +1595,7 @@ footer strong {
   box-shadow: 0 7px 17px rgba(31, 95, 212, .25);
 }
 
-/* En-tÃªte du tableau de bord */
+/* En-tête du tableau de bord */
 .dashboard-header {
   position: relative;
   overflow: hidden;
@@ -1624,7 +1624,7 @@ footer strong {
   line-height: 1.75;
 }
 
-/* Adaptation aux tablettes et tÃ©lÃ©phones */
+/* Adaptation aux tablettes et téléphones */
 @media (max-width: 768px) {
   .navbar {
     position: sticky;
@@ -1799,7 +1799,7 @@ footer strong {
   line-height: 1.6;
 }
 
-/* IcÃ´nes des modules */
+/* Icônes des modules */
 .module-icon {
   width: 48px;
   height: 48px;
@@ -1815,7 +1815,7 @@ footer strong {
   transform: scale(1.07);
 }
 
-/* Message du module sÃ©lectionnÃ© */
+/* Message du module sélectionné */
 .module-notice {
   margin-top: 22px;
   padding: 19px 21px;
@@ -1883,7 +1883,7 @@ footer strong {
   font-weight: 800;
 }
 
-/* AccessibilitÃ© : navigation au clavier */
+/* Accessibilité : navigation au clavier */
 .module-card:focus-visible,
 .navbar nav button:focus-visible {
   outline: 3px solid rgba(37, 99, 235, .35);
@@ -2781,4 +2781,2082 @@ footer strong {
   .iq-vc-panel {
     padding: 15px;
   }
+}
+
+/* ==========================================
+   IQ EDUCATION - DASHBOARD MODERNE V4
+   ========================================== */
+
+/* Titres et descriptions : affichage complet */
+.module-heading {
+  min-width: 0;
+}
+
+.module-heading h2,
+.module-heading p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.module-heading p {
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Grille principale sur grand écran */
+@media (min-width: 1100px) {
+  .module-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  /* Mise en avant des deux espaces principaux */
+  .module-card:nth-child(-n+2) {
+    grid-column: span 2;
+    min-height: 185px;
+    padding: 23px;
+    border-color: #d5e3fa;
+    background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
+  }
+
+  .module-card:nth-child(-n+2) .module-icon {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+    border-radius: 16px;
+  }
+
+  .module-card:nth-child(-n+2) strong {
+    font-size: 17px;
+  }
+
+  .module-card:nth-child(-n+2) > span:last-child {
+    font-size: 13px;
+  }
+}
+
+/* Format intermédiaire : tablettes et petits ordinateurs */
+@media (min-width: 769px) and (max-width: 1099px) {
+  .module-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+  }
+}
+
+/* Les descriptions des cartes restent lisibles */
+.module-card {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.module-card strong,
+.module-card > span:last-child {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.module-card > span:last-child {
+  display: block;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Protection contre les débordements sur petits écrans */
+@media (max-width: 768px) {
+  .module-heading {
+    overflow-wrap: anywhere;
+  }
+
+  .module-heading p {
+    max-width: 100%;
+  }
+
+  .module-card {
+    min-width: 0;
+  }
+}
+
+
+
+/* ==========================================
+   IQ EDUCATION - RECHERCHE DES MODULES
+   ========================================== */
+
+.module-search {
+  margin: 22px 0 8px;
+  max-width: 720px;
+}
+
+.module-search label {
+  display: block;
+  margin-bottom: 9px;
+  color: #142b50;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.module-search-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid #dce6f5;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(20, 43, 80, .04);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.module-search-field:focus-within {
+  border-color: #3978ff;
+  box-shadow: 0 0 0 4px rgba(57, 120, 255, .10);
+}
+
+.module-search-field > span {
+  color: #3978ff;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.module-search-field input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #142b50;
+  font: inherit;
+  font-size: 14px;
+}
+
+.module-search-field input::placeholder {
+  color: #94a3b8;
+}
+
+.module-search-clear {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #edf4ff;
+  color: #2865d9;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.module-search-hint {
+  margin: 8px 2px 0;
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.module-grid:empty::after {
+  content: "Aucun module ne correspond à ta recherche. Essaie un autre mot.";
+  display: block;
+  grid-column: 1 / -1;
+  padding: 28px 18px;
+  border: 1px dashed #cbd8ea;
+  border-radius: 14px;
+  background: #f8fbff;
+  color: #64748b;
+  text-align: center;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .module-search {
+    max-width: 100%;
+  }
+
+  .module-search-field {
+    min-height: 48px;
+    padding: 0 11px;
+  }
+}
+
+/* ==========================================
+   IQ EDUCATION - DASHBOARD MODERNE V5
+   ========================================== */
+
+/* Cartes : finition et lisibilite */
+.module-card {
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #e2eaf5;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #ffffff 0%, #fbfdff 100%);
+  box-shadow: 0 5px 18px rgba(20, 43, 80, .045);
+}
+
+.module-card strong {
+  color: #172f53;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+}
+
+.module-card > span:last-child {
+  color: #718096;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.module-icon {
+  border: 1px solid rgba(37, 99, 235, .07);
+  box-shadow: 0 4px 12px rgba(20, 43, 80, .055);
+}
+
+/* Les deux espaces principaux sont identifies par leur fonction */
+@media (min-width: 1100px) {
+  .module-card:nth-child(-n+2) {
+    grid-column: auto;
+    min-height: 165px;
+    padding: 19px;
+    background: #ffffff;
+  }
+
+  .module-card.featured {
+    grid-column: span 2;
+    min-height: 185px;
+    padding: 24px;
+    border-color: #d5e3fa;
+    background: linear-gradient(125deg, #ffffff 0%, #f0f6ff 100%);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, .075);
+  }
+
+  .module-card.featured .module-icon {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+    border-radius: 16px;
+  }
+
+  .module-card.featured strong {
+    font-size: 17px;
+  }
+
+  .module-card.featured > span:last-child {
+    font-size: 13px;
+  }
+}
+
+/* Tablettes et petits ordinateurs */
+@media (min-width: 769px) and (max-width: 1099px) {
+  .module-card.featured {
+    grid-column: span 2;
+    min-height: 175px;
+    background: linear-gradient(125deg, #ffffff 0%, #f0f6ff 100%);
+  }
+}
+
+/* Selection active */
+.module-card.active {
+  border-color: #78a5f5;
+  background: linear-gradient(145deg, #edf4ff, #ffffff);
+  box-shadow: 0 9px 24px rgba(37, 99, 235, .12);
+}
+
+.module-card.active strong {
+  color: #174da9;
+}
+
+/* Survol plus doux */
+@media (hover: hover) {
+  .module-card:hover {
+    transform: translateY(-4px);
+    border-color: #b8cff5;
+    box-shadow: 0 14px 28px rgba(31, 95, 212, .10);
+  }
+}
+
+/* Recherche : integration visuelle */
+.module-search {
+  max-width: 760px;
+}
+
+.module-search-field {
+  border-radius: 15px;
+  min-height: 54px;
+}
+
+.module-search-hint {
+  line-height: 1.6;
+}
+
+/* Petits ecrans */
+@media (max-width: 768px) {
+  .module-card.featured {
+    grid-column: auto;
+    min-height: 150px;
+    padding: 14px;
+  }
+
+  .module-card strong {
+    font-size: 13.5px;
+  }
+
+  .module-card > span:last-child {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .module-card.featured {
+    min-height: 143px;
+    padding: 12px;
+  }
+}
+
+/* ==========================================
+   IQ EDUCATION - DASHBOARD MODERNE V6
+   ========================================== */
+
+/* Apparition douce des cartes */
+.module-card {
+  animation: iq-card-enter .45s ease both;
+}
+
+.module-card:nth-child(2) { animation-delay: .04s; }
+.module-card:nth-child(3) { animation-delay: .08s; }
+.module-card:nth-child(4) { animation-delay: .12s; }
+.module-card:nth-child(5) { animation-delay: .16s; }
+.module-card:nth-child(6) { animation-delay: .20s; }
+.module-card:nth-child(7) { animation-delay: .24s; }
+.module-card:nth-child(8) { animation-delay: .28s; }
+
+@keyframes iq-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Identite visuelle particuliere pour IQ School */
+.module-card.featured-school {
+  border-color: #b9d0f5;
+  background: linear-gradient(135deg, #ffffff 0%, #edf5ff 100%);
+  box-shadow: 0 8px 25px rgba(37, 99, 235, .09);
+}
+
+.module-card.featured-school .module-icon {
+  border-color: rgba(37, 99, 235, .18);
+}
+
+/* Survol elegant et discret */
+@media (hover: hover) {
+  .module-card {
+    transition:
+      transform .22s ease,
+      box-shadow .22s ease,
+      border-color .22s ease,
+      background .22s ease;
+  }
+
+  .module-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Respect des preferences de mouvement */
+@media (prefers-reduced-motion: reduce) {
+  .module-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* ==========================================
+   IQ EDUCATION - DESIGN RESPONSIVE V7
+   ========================================== */
+
+/* Harmonisation generale */
+.dashboard,
+.module-section {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dashboard *,
+.module-section * {
+  box-sizing: border-box;
+}
+
+/* Grille adaptative des modules */
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(12px, 1.5vw, 20px);
+  width: 100%;
+}
+
+.module-card {
+  min-width: 0;
+  height: 100%;
+  border-radius: 18px;
+  transition:
+    transform .24s ease,
+    box-shadow .24s ease,
+    border-color .24s ease,
+    background-color .24s ease;
+}
+
+/* Mise en valeur des espaces principaux */
+@media (min-width: 1100px) {
+  .module-card.featured {
+    grid-column: span 2;
+    min-height: 180px;
+  }
+}
+
+/* Tablettes et ordinateurs compacts */
+@media (min-width: 769px) and (max-width: 1099px) {
+  .module-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .module-card.featured {
+    grid-column: span 2;
+    min-height: 165px;
+  }
+}
+
+/* Telephones et petites tablettes */
+@media (max-width: 768px) {
+  .dashboard {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 14px;
+  }
+
+  .module-section {
+    padding: 17px;
+  }
+
+  .module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .module-card.featured {
+    grid-column: auto;
+    min-height: 150px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .dashboard-header h1 {
+    font-size: clamp(23px, 5vw, 30px);
+  }
+}
+
+/* Tres petits telephones */
+@media (max-width: 360px) {
+  .module-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .module-card.featured {
+    min-height: 140px;
+  }
+
+  .module-section {
+    padding: 13px;
+  }
+}
+
+/* Survol elegant sur souris et pavé tactile */
+@media (hover: hover) and (pointer: fine) {
+  .module-card:hover {
+    transform: translateY(-4px);
+    border-color: #b8cff5;
+    box-shadow: 0 13px 28px rgba(31, 95, 212, .11);
+  }
+
+  .dashboard-card:hover,
+  .dashboard-profile:hover {
+    transform: translateY(-2px);
+    border-color: #d0def4;
+    box-shadow: 0 12px 30px rgba(20, 43, 80, .085);
+  }
+}
+
+/* Navigation accessible au clavier */
+.module-card:focus-visible,
+.dashboard button:focus-visible,
+.navbar button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .4);
+  outline-offset: 3px;
+}
+
+/* Transitions discretes des espaces */
+.module-section,
+.dashboard-card,
+.dashboard-profile {
+  transition:
+    border-color .24s ease,
+    box-shadow .24s ease,
+    background-color .24s ease;
+}
+
+/* Respect des preferences de mouvement */
+@media (prefers-reduced-motion: reduce) {
+  .module-card,
+  .module-icon,
+  .module-section,
+  .dashboard-card,
+  .dashboard-profile {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* CORRECTION : la navigation ne doit pas masquer le contenu */
+.navbar {
+  position: static;
+  top: auto;
+  z-index: auto;
+}
+
+/* IQ TEACHERS : identite des enseignants dans l'annuaire */
+.teacher-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.teacher-card-heading h3 {
+  margin: 0;
+}
+
+.teacher-card-avatar {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eaf0ff;
+}
+
+.teacher-card-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2455a4;
+  font-weight: 700;
+  font-size: 17px;
+}
+/* IQ TEACHERS : photo professionnelle indépendante */
+.teacher-photo-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.teacher-profile-preview {
+  width: 104px;
+  height: 104px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 1px solid var(--iq-border);
+  background: #eef3fb;
+}
+
+.teacher-profile-preview-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  box-sizing: border-box;
+  color: var(--iq-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.teacher-photo-upload small {
+  color: var(--iq-muted);
+  line-height: 1.5;
+}
+/* BADGE ENSEIGNANT VERIFIE IQ EDUCATION */
+.teacher-card-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.teacher-card-name h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.teacher-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #b7e4c7;
+  border-radius: 999px;
+  background: #eaf8ef;
+  color: #18743a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+  box-shadow: 0 1px 3px rgba(24, 116, 58, 0.08);
+}
+/* CARTES ENSEIGNANTS IQ EDUCATION - DESIGN PROFESSIONNEL */
+.teacher-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #ffffff 0%, #f9fbff 100%);
+  box-shadow: 0 5px 18px rgba(30, 55, 90, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.teacher-card:hover {
+  transform: translateY(-3px);
+  border-color: #c7d7f2;
+  box-shadow: 0 12px 28px rgba(30, 55, 90, 0.11);
+}
+
+.teacher-card-heading {
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 0;
+}
+
+.teacher-card-avatar {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 9px rgba(30, 55, 90, 0.14);
+}
+
+.teacher-card-name {
+  gap: 8px;
+}
+
+.teacher-card-name h3 {
+  color: #172b4d;
+  font-size: 1.05rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.teacher-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.teacher-card-content p {
+  margin: 0;
+  color: #526176;
+  font-size: 0.91rem;
+  line-height: 1.65;
+}
+
+.teacher-card-content p:first-child {
+  color: #34445b;
+}
+
+.teacher-card-content strong {
+  color: #243b60;
+  font-weight: 700;
+}
+
+.teacher-card-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #e5ebf5;
+  border-radius: 12px;
+  background: #f3f6fc;
+}
+
+.teacher-card-meta p {
+  margin: 0;
+  color: #34445b;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.teacher-card-meta strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .teacher-card {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .teacher-card-avatar {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+  }
+
+  .teacher-card-meta {
+    grid-template-columns: 1fr;
+  }
+}
+/* RECHERCHE ANNUAIRE IQ EDUCATION */
+.teacher-directory-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(2, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 18px 0 22px;
+}
+
+.teacher-directory-filters input,
+.teacher-directory-filters select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #d8e1ee;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #26364d;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.teacher-directory-filters input:focus,
+.teacher-directory-filters select:focus {
+  border-color: #7194d4;
+  box-shadow: 0 0 0 3px rgba(71, 119, 190, 0.12);
+}
+
+.teacher-no-results {
+  grid-column: 1 / -1;
+  padding: 18px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #64748b;
+  text-align: center;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .teacher-directory-filters {
+    grid-template-columns: 1fr;
+  }
+}
+/* COMPTEUR ET REINITIALISATION ANNUAIRE IQ */
+.teacher-directory-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: -8px 0 20px;
+}
+
+.teacher-results-count {
+  margin: 0;
+  color: #526176;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.teacher-reset-filters {
+  padding: 9px 14px;
+  border: 1px solid #d8e1ee;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #31517f;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.teacher-reset-filters:hover:not(:disabled) {
+  border-color: #9bb5dc;
+  background: #f2f6fc;
+}
+
+.teacher-reset-filters:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .teacher-directory-summary {
+    align-items: flex-start;
+  }
+}
+/* INTERFACE DEMANDES DE COURS IQ */
+.teacher-request-button {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #c7d7f2;
+  border-radius: 12px;
+  background: #eef4ff;
+  color: #2455a4;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.teacher-request-button:hover {
+  background: #e0ebff;
+  transform: translateY(-1px);
+}
+
+.tutoring-request-form-card,
+.tutoring-request-panel {
+  margin-top: 20px;
+}
+
+.tutoring-request-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tutoring-request-form-card form label {
+  margin-top: 5px;
+  color: #34445b;
+  font-weight: 650;
+}
+
+.tutoring-request-form-card input,
+.tutoring-request-form-card select,
+.tutoring-request-form-card textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #d8e1ee;
+  border-radius: 11px;
+  background: #fff;
+  color: #26364d;
+  font: inherit;
+}
+
+.tutoring-request-form-card input:focus,
+.tutoring-request-form-card select:focus,
+.tutoring-request-form-card textarea:focus {
+  outline: none;
+  border-color: #7194d4;
+  box-shadow: 0 0 0 3px rgba(71, 119, 190, 0.12);
+}
+
+.tutoring-request-list {
+  display: grid;
+  gap: 14px;
+}
+
+.tutoring-request-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fbfcff;
+}
+
+.tutoring-request-item h3,
+.tutoring-request-item p {
+  margin: 0;
+}
+
+.tutoring-request-item p {
+  color: #526176;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.tutoring-request-item small {
+  color: #718096;
+}
+
+.tutoring-request-item-heading,
+.tutoring-request-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tutoring-status {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tutoring-status.status-pending {
+  background: #fff5df;
+  color: #946200;
+}
+
+.tutoring-status.status-accepted {
+  background: #eaf8ef;
+  color: #18743a;
+}
+
+.tutoring-status.status-rejected {
+  background: #fff0f0;
+  color: #a33131;
+}
+
+.teacher-decline-button {
+  padding: 10px 16px;
+  border: 1px solid #e3bcbc;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: #a33131;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teacher-decline-button:hover {
+  background: #ffe8e8;
+}
+
+@media (max-width: 480px) {
+  .tutoring-request-item-heading {
+    align-items: flex-start;
+  }
+
+  .tutoring-request-actions button {
+    flex: 1;
+  }
+}
+
+/* ==========================================
+   IQ VC PROFESSIONAL DESIGN V1
+   IQ EDUCATION - SALLE VIRTUELLE
+   ========================================== */
+
+.iq-virtual-classroom {
+  position: relative;
+  width: 100%;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid #dce6f1;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at top left, rgba(220, 237, 255, .55), transparent 48%),
+    linear-gradient(145deg, #ffffff 0%, #f5f8fd 100%);
+  box-shadow:
+    0 18px 48px rgba(26, 54, 93, .08),
+    0 2px 8px rgba(26, 54, 93, .035);
+}
+
+.iq-vc-header {
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.iq-vc-header h2 {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.7px;
+  color: #142f50;
+}
+
+.iq-vc-header p,
+.iq-vc-panel-title p {
+  max-width: 560px;
+  font-size: 13px;
+  color: #687b93;
+}
+
+.iq-vc-header .tag,
+.iq-vc-panel-title .tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border: 1px solid #d9e8f8;
+  border-radius: 8px;
+  background: #edf5ff;
+  color: #1765a5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.iq-vc-status {
+  padding: 10px 14px;
+  border: 1px solid #ccece3;
+  background: #effbf7;
+  color: #087c68;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.iq-vc-layout {
+  grid-template-columns: minmax(0, 1.7fr) minmax(270px, .8fr);
+  gap: 22px;
+}
+
+.iq-vc-scene {
+  min-height: 510px;
+  border: 1px solid #cbd9e9;
+  border-radius: 21px;
+  background: linear-gradient(145deg, #dce8f5, #edf3fa);
+  box-shadow:
+    0 14px 32px rgba(24, 51, 82, .12),
+    inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+
+.iq-vc-scene canvas {
+  height: 510px;
+  border-radius: 21px;
+}
+
+.iq-vc-scene-label {
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .78);
+  color: #294663;
+  box-shadow: 0 4px 14px rgba(24, 51, 82, .06);
+  backdrop-filter: blur(8px);
+}
+
+.iq-vc-scene-label span:first-child {
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.iq-vc-avatar-label {
+  bottom: 16px;
+  left: 16px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .9);
+  color: #294663;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 5px 16px rgba(24, 51, 82, .09);
+  backdrop-filter: blur(8px);
+}
+
+.iq-vc-panel {
+  gap: 15px;
+  padding: 23px;
+  border: 1px solid #e0e8f1;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #ffffff, #fbfdff);
+  box-shadow: 0 10px 28px rgba(26, 54, 93, .055);
+}
+
+.iq-vc-panel-title {
+  padding-bottom: 13px;
+  border-bottom: 1px solid #edf1f6;
+}
+
+.iq-vc-panel-title h3 {
+  margin-top: 12px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.3px;
+  color: #173553;
+}
+
+.iq-vc-panel label {
+  margin-top: 3px;
+  color: #344e6b;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.iq-vc-panel select,
+.iq-vc-panel input {
+  min-height: 46px;
+  border: 1px solid #d7e2ee;
+  border-radius: 11px;
+  background: #f9fbfe;
+  color: #203b59;
+  font-size: 13px;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.iq-vc-panel select:hover,
+.iq-vc-panel input:hover {
+  border-color: #a9c6e5;
+  background: #ffffff;
+}
+
+.iq-vc-panel select:focus,
+.iq-vc-panel input:focus {
+  outline: none;
+  border-color: #3988c9;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(57, 136, 201, .13);
+}
+
+.iq-vc-lesson-card {
+  margin-top: 8px;
+  padding: 19px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #173b5b 0%, #145b70 100%);
+  box-shadow: 0 9px 20px rgba(20, 65, 94, .16);
+}
+
+.iq-vc-lesson-card span {
+  color: #a9d9e6;
+  font-size: 9px;
+  letter-spacing: .13em;
+}
+
+.iq-vc-lesson-card strong {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.iq-vc-lesson-card p {
+  color: #e0f0f5;
+  font-size: 12px;
+}
+
+.iq-vc-start {
+  min-height: 49px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #1768b1, #118d91);
+  box-shadow: 0 7px 16px rgba(23, 104, 177, .2);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  transition: filter .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.iq-vc-start:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 21px rgba(23, 104, 177, .25);
+}
+
+.iq-vc-status-message {
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: #f4f7fb;
+  color: #647991;
+  font-size: 11px;
+}
+
+.iq-vc-disclaimer {
+  padding-top: 14px;
+  color: #78899c;
+  font-size: 10px;
+}
+
+@media (max-width: 1000px) {
+  .iq-vc-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .iq-vc-scene,
+  .iq-vc-scene canvas {
+    min-height: 430px;
+    height: 430px;
+  }
+
+  .iq-vc-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .iq-vc-panel-title,
+  .iq-vc-lesson-card,
+  .iq-vc-start,
+  .iq-vc-status-message,
+  .iq-vc-disclaimer {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .iq-virtual-classroom {
+    padding: 15px;
+    border-radius: 17px;
+  }
+
+  .iq-vc-header {
+    gap: 14px;
+  }
+
+  .iq-vc-scene,
+  .iq-vc-scene canvas {
+    min-height: 330px;
+    height: 330px;
+  }
+
+  .iq-vc-panel {
+    display: flex;
+    padding: 17px;
+  }
+
+  .iq-vc-scene-label {
+    padding: 9px 11px;
+  }
+
+  .iq-vc-avatar-label {
+    bottom: 11px;
+    left: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iq-vc-panel select,
+  .iq-vc-panel input,
+  .iq-vc-start {
+    transition: none;
+  }
+}
+
+
+/* Galerie de stickers IQ Éducation */
+.iq-sticker-toggle {
+  margin: 10px 0;
+  padding: 10px 16px;
+  border: 1px solid var(--border-color, #d8deea);
+  border-radius: 12px;
+  background: var(--card-background, #f5f7fb);
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.iq-sticker-picker {
+  margin: 12px 0 16px;
+  padding: 16px;
+  border: 1px solid var(--border-color, #d8deea);
+  border-radius: 16px;
+  background: var(--card-background, #ffffff);
+}
+
+.iq-sticker-picker-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.iq-sticker-picker-heading span {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.iq-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.iq-sticker-option {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.iq-sticker-option:hover:not(:disabled) {
+  transform: scale(1.04);
+  border-color: var(--primary-color, #647de8);
+}
+
+.iq-sticker-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.iq-direct-sticker {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 5px 0;
+}
+
+@media (max-width: 560px) {
+  .iq-sticker-picker {
+    padding: 10px;
+  }
+
+  .iq-sticker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .iq-sticker-option svg {
+    width: 100%;
+    height: auto;
+  }
+}
+
+
+/* Lecteur vocal des conversations privées */
+.direct-voice-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 340px);
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f0f4f8;
+}
+
+.direct-voice-play,
+.direct-voice-speed {
+  flex: 0 0 auto;
+  min-width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #087e70;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.direct-voice-speed {
+  min-width: 43px;
+  height: 34px;
+  border-radius: 10px;
+  background: #e0ebe9;
+  color: #087e70;
+}
+
+.direct-voice-timeline {
+  flex: 1;
+  min-width: 0;
+}
+
+.direct-voice-timeline input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: #087e70;
+  cursor: pointer;
+}
+
+.direct-voice-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Photos dans les conversations privées IQ Éducation */
+.direct-image-sender {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f0f4f8;
+}
+
+.direct-image-choose {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #087e70;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.direct-image-choose input {
+  display: none;
+}
+
+.direct-image-preview {
+  display: block;
+  width: auto;
+  max-width: min(100%, 320px);
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.direct-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.direct-image-actions button {
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: #087e70;
+  color: white;
+  cursor: pointer;
+}
+
+.direct-image-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.direct-image-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.direct-message-image {
+  display: block;
+  width: auto;
+  max-width: min(100%, 300px);
+  max-height: 320px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.direct-image-open span {
+  color: #087e70;
+  font-size: 12px;
+}
+
+.direct-image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.92);
+}
+
+.direct-image-lightbox img {
+  display: block;
+  max-width: 94vw;
+  max-height: 90vh;
+  object-fit: contain;
+}
+
+.direct-image-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+
+/* Vidéos dans les conversations privées IQ Éducation */
+.direct-video-sender {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f0f4f8;
+}
+
+.direct-video-choose {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #087e70;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.direct-video-choose input {
+  display: none;
+}
+
+.direct-video-preview {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  max-height: 280px;
+  border-radius: 12px;
+  background: #111;
+}
+
+.direct-video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.direct-video-actions button {
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: #087e70;
+  color: white;
+  cursor: pointer;
+}
+
+.direct-video-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.direct-video-player {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.direct-message-video {
+  display: block;
+  width: min(100%, 320px);
+  max-height: 320px;
+  border-radius: 12px;
+  background: #111;
+}
+
+.direct-video-open {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #087e70;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.direct-video-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.94);
+}
+
+.direct-video-expanded {
+  display: block;
+  max-width: 94vw;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  background: #000;
+}
+
+.direct-video-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .direct-video-lightbox {
+    padding: 12px;
+  }
+
+  .direct-video-expanded {
+    max-width: 96vw;
+    max-height: 82vh;
+  }
+}
+
+/* IQ AI — espace pédagogique autonome */
+.iq-ai-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 0 40px;
+}
+
+.iq-ai-page-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding: 26px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 22px;
+  background: var(--card-background, #fff);
+}
+
+.iq-ai-page-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #e0e7ff, #f3e8ff);
+  font-size: 30px;
+}
+
+.iq-ai-page-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #6366f1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.iq-ai-page-header h1 {
+  margin: 0 0 7px;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 800;
+}
+
+.iq-ai-page-header p,
+.iq-ai-page-lesson p {
+  margin: 0;
+  line-height: 1.65;
+  color: var(--text-secondary, #64748b);
+}
+
+.iq-ai-page-lesson {
+  margin-bottom: 22px;
+  padding: 22px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 18px;
+  background: var(--card-background, #fff);
+}
+
+.iq-ai-page-lesson h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.iq-ai-page-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.iq-ai-page-fields label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.iq-ai-page-fields input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid var(--border-color, #dbe2ea);
+  border-radius: 12px;
+  background: var(--input-background, #fff);
+  color: var(--text-color, #1e293b);
+  font: inherit;
+}
+
+.iq-ai-page-fields input:focus {
+  outline: 2px solid #818cf8;
+  outline-offset: 1px;
+}
+
+.iq-ai-page-note {
+  margin: 16px 2px 0;
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 650px) {
+  .iq-ai-page {
+    padding-top: 12px;
+  }
+
+  .iq-ai-page-header {
+    align-items: flex-start;
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .iq-ai-page-icon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+    border-radius: 14px;
+    font-size: 24px;
+  }
+
+  .iq-ai-page-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* IQ AI — espace pédagogique autonome */
+.iq-ai-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 0 40px;
+}
+
+.iq-ai-page-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding: 26px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 22px;
+  background: var(--card-background, #fff);
+}
+
+.iq-ai-page-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #e0e7ff, #f3e8ff);
+  font-size: 30px;
+}
+
+.iq-ai-page-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #6366f1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.iq-ai-page-header h1 {
+  margin: 0 0 7px;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 800;
+}
+
+.iq-ai-page-header p,
+.iq-ai-page-lesson p {
+  margin: 0;
+  line-height: 1.65;
+  color: var(--text-secondary, #64748b);
+}
+
+.iq-ai-page-lesson {
+  margin-bottom: 22px;
+  padding: 22px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 18px;
+  background: var(--card-background, #fff);
+}
+
+.iq-ai-page-lesson h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.iq-ai-page-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.iq-ai-page-fields label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.iq-ai-page-fields input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid var(--border-color, #dbe2ea);
+  border-radius: 12px;
+  background: var(--input-background, #fff);
+  color: var(--text-color, #1e293b);
+  font: inherit;
+}
+
+.iq-ai-page-fields input:focus {
+  outline: 2px solid #818cf8;
+  outline-offset: 1px;
+}
+
+.iq-ai-page-note {
+  margin: 16px 2px 0;
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 650px) {
+  .iq-ai-page {
+    padding-top: 12px;
+  }
+
+  .iq-ai-page-header {
+    align-items: flex-start;
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .iq-ai-page-icon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+    border-radius: 14px;
+    font-size: 24px;
+  }
+
+  .iq-ai-page-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* IQ AI — espace pédagogique autonome */
+.iq-ai-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 0 40px;
+}
+
+.iq-ai-page-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding: 26px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 22px;
+  background: var(--card-background, #fff);
+}
+
+.iq-ai-page-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #e0e7ff, #f3e8ff);
+  font-size: 30px;
+}
+
+.iq-ai-page-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #6366f1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.iq-ai-page-header h1 {
+  margin: 0 0 7px;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 800;
+}
+
+.iq-ai-page-header p,
+.iq-ai-page-lesson p {
+  margin: 0;
+  line-height: 1.65;
+  color: var(--text-secondary, #64748b);
+}
+
+.iq-ai-page-lesson {
+  margin-bottom: 22px;
+  padding: 22px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 18px;
+  background: var(--card-background, #fff);
+}
+
+.iq-ai-page-lesson h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.iq-ai-page-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.iq-ai-page-fields label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.iq-ai-page-fields input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid var(--border-color, #dbe2ea);
+  border-radius: 12px;
+  background: var(--input-background, #fff);
+  color: var(--text-color, #1e293b);
+  font: inherit;
+}
+
+.iq-ai-page-fields input:focus {
+  outline: 2px solid #818cf8;
+  outline-offset: 1px;
+}
+
+.iq-ai-page-note {
+  margin: 16px 2px 0;
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 650px) {
+  .iq-ai-page {
+    padding-top: 12px;
+  }
+
+  .iq-ai-page-header {
+    align-items: flex-start;
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .iq-ai-page-icon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+    border-radius: 14px;
+    font-size: 24px;
+  }
+
+  .iq-ai-page-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* IQ AI — choix du contexte pédagogique */
+.iq-ai-context-fields select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d9e2ef;
+  border-radius: 12px;
+  background: #fff;
+  color: #173052;
+  font: inherit;
+  font-size: 14px;
+}
+
+.iq-ai-context-fields select:focus {
+  outline: none;
+  border-color: #3977dc;
+  box-shadow: 0 0 0 3px rgba(57, 119, 220, 0.10);
+}
+
+.iq-ai-demo-notice {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #f0d49b;
+  border-radius: 11px;
+  background: #fff8e8;
+  color: #805713;
+  font-size: 13px;
+  line-height: 1.5;
 }

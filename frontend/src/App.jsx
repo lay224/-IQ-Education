@@ -1,9 +1,26 @@
+import DirectVideoCall from './components/DirectVideoCall'
+import { DirectVoiceRecorder, DirectVoicePlayer } from './components/DirectVoiceMessage'
+import { DirectImageSender, DirectImagePlayer } from './components/DirectImageMessage'
+import { DirectVideoSender, DirectVideoPlayer } from './components/DirectVideoMessage'
+import StickerPicker, { STICKERS, StickerArtwork } from './components/StickerPicker'
 import { useState, useEffect } from 'react'
 import { supabase } from './lib/supabase'
 import VideoRoom from './components/VideoRoom'
 import VirtualClassroom from './components/VirtualClassroom'
+import IQSchool from './components/IQSchool'
+import IQAI from './components/IQAI'
+import IQCareer from './components/IQCareer'
+import IQAcademy from './components/IQAcademy'
+import IQProgress from './components/IQProgress'
+import IQScience from './components/IQScience'
+import TeacherDiplomaVerification from './components/TeacherDiplomaVerification'
 import './App.css'
 
+import IQCommunity from './components/IQCommunity'
+import IQLibrary from './components/IQLibrary'
+import IQMarketplace from './components/IQMarketplace';
+import MyClasses from './components/MyClasses';
+import IQPay from './components/IQPay';
 function ModuleIcon({ name }) {
   const commonProps = {
     width: 25,
@@ -156,9 +173,41 @@ function App() {
   const [connectedMembers, setConnectedMembers] = useState([])
   const [presenceStatus, setPresenceStatus] = useState('En attente')
   const [activeModule, setActiveModule] = useState('overview')
+  const [moduleSearch, setModuleSearch] = useState('')
+  const moduleQuery = moduleSearch.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase()
   const [teacherProfiles, setTeacherProfiles] = useState([])
   const [teacherLoading, setTeacherLoading] = useState(false)
   const [teacherSaving, setTeacherSaving] = useState(false)
+  const [teacherAvatarUploading, setTeacherAvatarUploading] = useState(false)
+  const [teacherSearch, setTeacherSearch] = useState("")
+  const [teacherSubjectFilter, setTeacherSubjectFilter] = useState("")
+  const [teacherLevelFilter, setTeacherLevelFilter] = useState("")
+  const [tutoringRequests, setTutoringRequests] = useState([])
+  const [tutoringRequestPeople, setTutoringRequestPeople] = useState({})
+  const [tutoringRequestsLoading, setTutoringRequestsLoading] = useState(false)
+  const [selectedTeacherForRequest, setSelectedTeacherForRequest] = useState(null)
+  const [tutoringRequestForm, setTutoringRequestForm] = useState({
+    subject: "",
+    level: "",
+    message: "",
+    preferred_schedule: ""
+  })
+  const [tutoringRequestSending, setTutoringRequestSending] = useState(false)
+  const normalizeTeacherText = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr")
+  const publishedTeacherProfiles = teacherProfiles.filter(item => item.is_published === true)
+  const teacherSearchTerm = normalizeTeacherText(teacherSearch.trim())
+  const teacherSubjectOptions = Array.from(new Set(publishedTeacherProfiles.flatMap(item => Array.isArray(item.subjects) ? item.subjects : []))).filter(Boolean).sort((a, b) => String(a).localeCompare(String(b), "fr"))
+  const teacherLevelOptions = Array.from(new Set(publishedTeacherProfiles.flatMap(item => Array.isArray(item.levels) ? item.levels : []))).filter(Boolean).sort((a, b) => String(a).localeCompare(String(b), "fr"))
+
+  const filteredTeacherProfiles = publishedTeacherProfiles.filter(item => {
+    const subjects = Array.isArray(item.subjects) ? item.subjects : []
+    const levels = Array.isArray(item.levels) ? item.levels : []
+    const text = normalizeTeacherText([item.first_name, item.last_name, item.bio, item.qualifications, ...subjects, ...levels].filter(Boolean).join(" "))
+    const matchesSearch = !teacherSearchTerm || text.includes(teacherSearchTerm)
+    const matchesSubject = !teacherSubjectFilter || subjects.some(value => normalizeTeacherText(value) === normalizeTeacherText(teacherSubjectFilter))
+    const matchesLevel = !teacherLevelFilter || levels.some(value => normalizeTeacherText(value) === normalizeTeacherText(teacherLevelFilter))
+    return matchesSearch && matchesSubject && matchesLevel
+  })
 
   // IQ Messages : états de la messagerie privée
   const [studentSearch, setStudentSearch] = useState('')
@@ -169,8 +218,16 @@ function App() {
   const [selectedConversation, setSelectedConversation] = useState(null)
   const [directMessages, setDirectMessages] = useState([])
   const [directMessageDraft, setDirectMessageDraft] = useState('')
+  const [replyToMessage, setReplyToMessage] = useState(null)
   const [directMessagesLoading, setDirectMessagesLoading] = useState(false)
   const [directMessageSending, setDirectMessageSending] = useState(false)
+  const [forwardMessage, setForwardMessage] = useState(null)
+  const [forwardTargetId, setForwardTargetId] = useState('')
+  const [forwarding, setForwarding] = useState(false)
+  const [deletingMessageId, setDeletingMessageId] = useState(null)
+  const [editingMessageId, setEditingMessageId] = useState(null)
+  const [directMessageReactions, setDirectMessageReactions] = useState([])
+  const [stickerPickerOpen, setStickerPickerOpen] = useState(false)
 
   const [teacherForm, setTeacherForm] = useState({
     bio: '',
@@ -180,6 +237,7 @@ function App() {
     hourly_rate: '',
     teaching_mode: 'online',
     is_published: false,
+    avatar_url: '',
   })
 
   const [form, setForm] = useState({
@@ -245,7 +303,7 @@ function App() {
 
     const { data: messagesData, error: messagesError } = await supabase
       .from('direct_messages')
-      .select('id, conversation_id, sender_id, body, created_at, read_at')
+      .select('id, conversation_id, sender_id, body, message_type, audio_path, image_path, video_path, created_at, read_at, reply_to_message_id, edited_at')
       .eq('conversation_id', data)
       .order('created_at', { ascending: true })
 
@@ -254,6 +312,7 @@ function App() {
     } else {
       const messages = messagesData || []
       setDirectMessages(messages)
+      await chargerReactionsMessages(messages)
 
       const unreadIds = messages
         .filter(msg => msg.sender_id !== profile?.id && !msg.read_at)
@@ -287,6 +346,86 @@ function App() {
     setDirectMessagesLoading(false)
   }
 
+  async function chargerReactionsMessages(messages) {
+    const messageIds = messages
+      .filter(msg => msg.message_type !== 'deleted')
+      .map(msg => msg.id)
+
+    if (messageIds.length === 0) {
+      setDirectMessageReactions([])
+      return
+    }
+
+    const { data, error } = await supabase
+      .from('direct_message_reactions')
+      .select('id, message_id, user_id, emoji')
+      .in('message_id', messageIds)
+
+    if (error) {
+      setMessage('Impossible de charger les réactions : ' + error.message)
+      return
+    }
+
+    setDirectMessageReactions(data || [])
+  }
+
+  async function reagirMessagePrive(msg, emoji) {
+    if (!profile?.id || !msg?.id || msg.message_type === 'deleted') return
+
+    const maReaction = directMessageReactions.find(
+      reaction =>
+        reaction.message_id === msg.id &&
+        reaction.user_id === profile.id
+    )
+
+    if (maReaction?.emoji === emoji) {
+      const { error } = await supabase
+        .from('direct_message_reactions')
+        .delete()
+        .eq('message_id', msg.id)
+        .eq('user_id', profile.id)
+
+      if (error) {
+        setMessage('Impossible de retirer la réaction : ' + error.message)
+        return
+      }
+
+      setDirectMessageReactions(previous =>
+        previous.filter(reaction =>
+          !(reaction.message_id === msg.id &&
+            reaction.user_id === profile.id)
+        )
+      )
+      return
+    }
+
+    const { data, error } = await supabase
+      .from('direct_message_reactions')
+      .upsert(
+        {
+          message_id: msg.id,
+          user_id: profile.id,
+          emoji
+        },
+        { onConflict: 'message_id,user_id' }
+      )
+      .select('id, message_id, user_id, emoji')
+      .single()
+
+    if (error) {
+      setMessage('Impossible d’enregistrer la réaction : ' + error.message)
+      return
+    }
+
+    setDirectMessageReactions(previous => [
+      ...previous.filter(reaction =>
+        !(reaction.message_id === msg.id &&
+          reaction.user_id === profile.id)
+      ),
+      data
+    ])
+  }
+
   async function envoyerMessagePrive() {
     const contenu = directMessageDraft.trim()
 
@@ -302,9 +441,10 @@ function App() {
       .insert({
         conversation_id: selectedConversation.id,
         sender_id: profile.id,
-        body: contenu
+        body: contenu,
+        reply_to_message_id: replyToMessage?.id || null
       })
-      .select('id, conversation_id, sender_id, body, created_at, read_at')
+      .select('id, conversation_id, sender_id, body, message_type, audio_path, image_path, video_path, created_at, read_at, reply_to_message_id, edited_at')
       .single()
 
     if (error) {
@@ -312,9 +452,260 @@ function App() {
     } else {
       setDirectMessages(previous => [...previous, data])
       setDirectMessageDraft('')
+      setReplyToMessage(null)
     }
 
     setDirectMessageSending(false)
+  }
+
+  async function envoyerStickerPrive(stickerId) {
+    const sticker = STICKERS.find(item => item.id === stickerId)
+
+    if (!sticker || !selectedConversation?.id || !profile?.id || directMessageSending) {
+      return
+    }
+
+    setDirectMessageSending(true)
+    setMessage('')
+
+    const { data, error } = await supabase
+      .from('direct_messages')
+      .insert({
+        conversation_id: selectedConversation.id,
+        sender_id: profile.id,
+        body: sticker.id,
+        message_type: 'sticker',
+        reply_to_message_id: replyToMessage?.id || null
+      })
+      .select('id, conversation_id, sender_id, body, message_type, audio_path, image_path, video_path, created_at, read_at, reply_to_message_id, edited_at')
+      .single()
+
+    if (error) {
+      setMessage('Impossible d’envoyer le sticker : ' + error.message)
+    } else {
+      setDirectMessages(previous => [...previous, data])
+      setReplyToMessage(null)
+      setStickerPickerOpen(false)
+    }
+
+    setDirectMessageSending(false)
+  }
+
+  async function modifierMessagePrive() {
+    const contenu = directMessageDraft.trim()
+
+    if (!editingMessageId || !contenu || !profile?.id) return
+
+    setDirectMessageSending(true)
+    setMessage('')
+
+    const { error } = await supabase.rpc('edit_direct_message', {
+      target_message_id: editingMessageId,
+      new_body: contenu
+    })
+
+    if (error) {
+      setMessage('Impossible de modifier le message : ' + error.message)
+    } else {
+      setDirectMessages(previous =>
+        previous.map(msg =>
+          msg.id === editingMessageId
+            ? { ...msg, body: contenu, edited_at: new Date().toISOString() }
+            : msg
+        )
+      )
+      setDirectMessageDraft('')
+      setEditingMessageId(null)
+      setMessage('Message modifié avec succès.')
+    }
+
+    setDirectMessageSending(false)
+  }
+
+  async function transfererMessagePrive() {
+    if (!forwardMessage || !forwardTargetId || !profile?.id) return
+
+    setForwarding(true)
+    setMessage('')
+    let nouvelleImagePath = null
+    let nouveauVideoPath = null
+
+    try {
+      const typeMessage = forwardMessage.message_type
+
+      if (!['text', 'sticker', 'image', 'video'].includes(typeMessage)) {
+        setMessage('Ce type de message ne peut pas être transféré.')
+        return
+      }
+
+      if (typeMessage === 'image') {
+        if (!forwardMessage.image_path) {
+          setMessage('La photo à transférer est introuvable.')
+          return
+        }
+
+        const { data: fichierImage, error: downloadError } = await supabase.storage
+          .from('direct-message-images')
+          .download(forwardMessage.image_path)
+
+        if (downloadError) {
+          setMessage('Impossible de récupérer la photo : ' + downloadError.message)
+          return
+        }
+
+        const extension = forwardMessage.image_path.split('.').pop()?.toLowerCase() || 'jpg'
+        nouvelleImagePath = `${forwardTargetId}/${profile.id}/${crypto.randomUUID()}.${extension}`
+
+        const { error: uploadError } = await supabase.storage
+          .from('direct-message-images')
+          .upload(nouvelleImagePath, fichierImage, {
+            contentType: fichierImage.type || 'image/jpeg',
+            upsert: false
+          })
+
+        if (uploadError) {
+          nouvelleImagePath = null
+          setMessage('Impossible de copier la photo : ' + uploadError.message)
+          return
+        }
+      }
+
+      if (typeMessage === 'video') {
+        if (!forwardMessage.video_path) {
+          setMessage('La vidéo à transférer est introuvable.')
+          return
+        }
+
+        const { data: fichierVideo, error: downloadError } = await supabase.storage
+          .from('direct-message-videos')
+          .download(forwardMessage.video_path)
+
+        if (downloadError) {
+          setMessage('Impossible de récupérer la vidéo : ' + downloadError.message)
+          return
+        }
+
+        const extension = forwardMessage.video_path.split('.').pop()?.toLowerCase() || 'mp4'
+        nouveauVideoPath = `${forwardTargetId}/${profile.id}/${crypto.randomUUID()}.${extension}`
+
+        const { error: uploadError } = await supabase.storage
+          .from('direct-message-videos')
+          .upload(nouveauVideoPath, fichierVideo, {
+            contentType: fichierVideo.type || (extension === 'webm' ? 'video/webm' : 'video/mp4'),
+            upsert: false
+          })
+
+        if (uploadError) {
+          nouveauVideoPath = null
+          setMessage('Impossible de copier la vidéo : ' + uploadError.message)
+          return
+        }
+      }
+
+      const nouveauMessage = {
+        conversation_id: forwardTargetId,
+        sender_id: profile.id,
+        body: ['image', 'video'].includes(typeMessage) ? '' : forwardMessage.body,
+        message_type: typeMessage
+      }
+
+      if (nouvelleImagePath) nouveauMessage.image_path = nouvelleImagePath
+      if (nouveauVideoPath) nouveauMessage.video_path = nouveauVideoPath
+
+      const { error } = await supabase
+        .from('direct_messages')
+        .insert(nouveauMessage)
+
+      if (error) {
+        if (nouvelleImagePath) {
+          await supabase.storage.from('direct-message-images').remove([nouvelleImagePath])
+        }
+        if (nouveauVideoPath) {
+          await supabase.storage.from('direct-message-videos').remove([nouveauVideoPath])
+        }
+        setMessage('Impossible de transférer le message : ' + error.message)
+      } else {
+        setMessage('Message transféré avec succès.')
+        setForwardMessage(null)
+        setForwardTargetId('')
+        await chargerConversations()
+      }
+    } catch (err) {
+      if (nouvelleImagePath) {
+        await supabase.storage.from('direct-message-images').remove([nouvelleImagePath])
+      }
+      if (nouveauVideoPath) {
+        await supabase.storage.from('direct-message-videos').remove([nouveauVideoPath])
+      }
+      setMessage('Erreur pendant le transfert : ' + err.message)
+    } finally {
+      setForwarding(false)
+    }
+  }
+
+  async function supprimerMessagePrive(msg, pourTous = false) {
+    if (!msg?.id || deletingMessageId) return
+
+    const confirmation = window.confirm(
+      pourTous
+        ? "Supprimer définitivement ce message pour tous les participants ?"
+        : "Supprimer ce message uniquement pour toi ?"
+    )
+
+    if (!confirmation) return
+
+    setDeletingMessageId(msg.id)
+    setMessage('')
+
+    try {
+      const { error } = await supabase.rpc('delete_direct_message', {
+        target_message_id: msg.id,
+        delete_for_everyone: pourTous
+      })
+
+      if (error) {
+        setMessage('Impossible de supprimer le message : ' + error.message)
+      } else if (pourTous) {
+        const erreursNettoyage = []
+
+        if (msg.image_path) {
+          const { error: storageError } = await supabase.storage
+            .from('direct-message-images')
+            .remove([msg.image_path])
+          if (storageError) erreursNettoyage.push('photo : ' + storageError.message)
+        }
+
+        if (msg.video_path) {
+          const { error: storageError } = await supabase.storage
+            .from('direct-message-videos')
+            .remove([msg.video_path])
+          if (storageError) erreursNettoyage.push('vidéo : ' + storageError.message)
+        }
+
+        setDirectMessages(previous =>
+          previous.map(item =>
+            item.id === msg.id
+              ? { ...item, body: '', message_type: 'deleted', audio_path: null, image_path: null, video_path: null }
+              : item
+          )
+        )
+
+        setMessage(
+          erreursNettoyage.length
+            ? 'Message supprimé pour tous, mais nettoyage incomplet (' + erreursNettoyage.join('; ') + ').'
+            : 'Message supprimé pour tous.'
+        )
+      } else {
+        setDirectMessages(previous =>
+          previous.filter(item => item.id !== msg.id)
+        )
+        setMessage('Message supprimé pour toi.')
+      }
+    } catch (err) {
+      setMessage('Erreur pendant la suppression : ' + err.message)
+    } finally {
+      setDeletingMessageId(null)
+    }
   }
 
   async function chargerConversations() {
@@ -976,40 +1367,279 @@ function App() {
     }
   }, [selectedClass?.id, profile?.id])
 
-  async function chargerEnseignants() {
-    setTeacherLoading(true)
-    const { data, error } = await supabase
-      .from('teacher_profiles')
-      .select('*')
-      .order('created_at', { ascending: false })
+  async function chargerDemandesCours() {
+    if (!profile?.id) return
 
-    if (error) {
-      setMessage('Erreur de chargement des enseignants : ' + error.message)
-      setTeacherLoading(false)
+    setTutoringRequestsLoading(true)
+
+    try {
+      const { data, error } = await supabase
+        .from("tutoring_requests")
+        .select("id, teacher_id, student_id, subject, level, message, preferred_schedule, status, created_at")
+        .or(`student_id.eq.${profile.id},teacher_id.eq.${profile.id}`)
+        .order("created_at", { ascending: false })
+
+      if (error) throw error
+
+      const requests = data || []
+      setTutoringRequests(requests)
+
+      const otherUserIds = [...new Set(requests.map(request =>
+        request.student_id === profile.id ? request.teacher_id : request.student_id
+      ))]
+
+      if (otherUserIds.length > 0) {
+        const { data: people, error: peopleError } = await supabase
+          .from("profiles")
+          .select("id, first_name, last_name, username, avatar_url")
+          .in("id", otherUserIds)
+
+        if (peopleError) throw peopleError
+
+        const peopleMap = Object.fromEntries(
+          (people || []).map(person => [person.id, person])
+        )
+
+        setTutoringRequestPeople(peopleMap)
+      } else {
+        setTutoringRequestPeople({})
+      }
+    } catch (error) {
+      setMessage("Erreur de chargement des demandes : " + error.message)
+    } finally {
+      setTutoringRequestsLoading(false)
+    }
+  }
+
+  async function envoyerDemandeCours(event) {
+    event.preventDefault()
+
+    const teacher = selectedTeacherForRequest
+    const requestMessage = tutoringRequestForm.message.trim()
+
+    if (!profile?.id || !teacher?.id || teacher.id === profile.id) {
+      setMessage("Enseignant ou compte invalide.")
       return
     }
 
-    const rows = data || []
-    setTeacherProfiles(rows)
-
-    const { data: userData } = await supabase.auth.getUser()
-    const own = rows.find(item => item.id === userData.user?.id)
-
-    if (own) {
-      setTeacherForm({
-        bio: own.bio || '',
-        subjects: (own.subjects || []).join(', '),
-        levels: (own.levels || []).join(', '),
-        qualifications: own.qualifications || '',
-        hourly_rate: own.hourly_rate ?? '',
-        teaching_mode: own.teaching_mode || 'online',
-        is_published: own.is_published || false,
-      })
+    if (teacher.is_published !== true || teacher.is_verified !== true) {
+      setMessage("Cet enseignant ne peut pas recevoir de demande pour le moment.")
+      return
     }
 
-    setTeacherLoading(false)
+    if (
+      !tutoringRequestForm.subject ||
+      !tutoringRequestForm.level ||
+      requestMessage.length < 10 ||
+      requestMessage.length > 2000
+    ) {
+      setMessage("Choisis une matière, un niveau et écris un message de 10 à 2000 caractères.")
+      return
+    }
+
+    setTutoringRequestSending(true)
+    setMessage("")
+
+    try {
+      const { error } = await supabase
+        .from("tutoring_requests")
+        .insert({
+          student_id: profile.id,
+          teacher_id: teacher.id,
+          subject: tutoringRequestForm.subject,
+          level: tutoringRequestForm.level,
+          message: requestMessage,
+          preferred_schedule: tutoringRequestForm.preferred_schedule.trim(),
+          status: "pending"
+        })
+
+      if (error) throw error
+
+      setSelectedTeacherForRequest(null)
+      setTutoringRequestForm({
+        subject: "",
+        level: "",
+        message: "",
+        preferred_schedule: ""
+      })
+
+      setMessage("Ta demande de cours a bien été envoyée à l’enseignant.")
+      await chargerDemandesCours()
+    } catch (error) {
+      setMessage("Impossible d’envoyer la demande : " + error.message)
+    } finally {
+      setTutoringRequestSending(false)
+    }
   }
 
+  async function ouvrirDiscussionDemande(otherUserId) {
+    if (!otherUserId) return
+
+    const { data: otherUser, error } = await supabase
+      .from("profiles")
+      .select("id, first_name, last_name, username, avatar_url")
+      .eq("id", otherUserId)
+      .maybeSingle()
+
+    if (error || !otherUser) {
+      setMessage("Impossible de retrouver le profil du participant à cette demande.")
+      return
+    }
+
+    setActiveModule("messages")
+    await ouvrirConversationPrivee(otherUser)
+    await chargerConversations()
+  }
+
+  async function repondreDemandeCours(request, decision) {
+    if (
+      !request?.id ||
+      request.teacher_id !== profile?.id ||
+      request.status !== "pending"
+    ) {
+      setMessage("Cette demande ne peut pas être traitée depuis ce compte.")
+      return
+    }
+
+    if (!["accepted", "rejected"].includes(decision)) return
+
+    const { error } = await supabase.rpc("respond_to_tutoring_request", {
+      p_request_id: request.id,
+      p_decision: decision
+    })
+
+    if (error) {
+      setMessage("Impossible de répondre à la demande : " + error.message)
+      return
+    }
+
+    await chargerDemandesCours()
+
+    if (decision === "accepted") {
+      setMessage("Demande acceptée. Ouverture de la conversation privée...")
+      await ouvrirDiscussionDemande(request.student_id)
+    } else {
+      setMessage("La demande a été refusée.")
+    }
+  }
+  async function chargerEnseignants() {
+    setTeacherLoading(true)
+
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+
+      if (userError) throw userError
+      if (!userData.user) throw new Error('Connexion obligatoire.')
+
+      const [ownResult, directoryResult] = await Promise.all([
+        supabase
+          .from('teacher_profiles')
+          .select('*')
+          .eq('id', userData.user.id)
+          .maybeSingle(),
+
+        supabase
+          .from('public_teacher_directory')
+          .select('*')
+          .order('created_at', { ascending: false })
+      ])
+
+      if (ownResult.error) throw ownResult.error
+      if (directoryResult.error) throw directoryResult.error
+
+      const own = ownResult.data
+      const rows = directoryResult.data || []
+
+      setTeacherProfiles(rows)
+
+      if (own) {
+        setTeacherForm({
+          bio: own.bio || '',
+          avatar_url: own.avatar_url || '',
+          subjects: (own.subjects || []).join(', '),
+          levels: (own.levels || []).join(', '),
+          qualifications: own.qualifications || '',
+          hourly_rate: own.hourly_rate ?? '',
+          teaching_mode: own.teaching_mode || 'online',
+          is_published: own.is_published || false,
+        })
+      } else {
+        setTeacherForm({
+          bio: '',
+          subjects: '',
+          levels: '',
+          qualifications: '',
+          hourly_rate: '',
+          teaching_mode: 'online',
+          is_published: false,
+          avatar_url: '',
+        })
+      }
+    } catch (error) {
+      setMessage('Erreur de chargement des enseignants : ' + error.message)
+    } finally {
+      setTeacherLoading(false)
+    }
+  }
+  async function televerserPhotoEnseignant(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    const typesAutorises = ['image/jpeg', 'image/png', 'image/webp']
+
+    if (!typesAutorises.includes(file.type)) {
+      setMessage('Choisis une image JPG, PNG ou WEBP.')
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage('La photo doit peser 5 Mo maximum.')
+      return
+    }
+
+    setTeacherAvatarUploading(true)
+    setMessage('Envoi de la photo professionnelle...')
+
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError) throw userError
+      if (!userData.user) throw new Error('Connexion obligatoire.')
+
+      const extension = file.type === 'image/jpeg'
+        ? 'jpg'
+        : file.type === 'image/png'
+          ? 'png'
+          : 'webp'
+
+      const filePath = userData.user.id
+        + '/teachers/teacher-avatar-' + Date.now() + '.' + extension
+
+      const { error: uploadError } = await supabase.storage
+        .from('iq-education-images')
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false,
+        })
+
+      if (uploadError) throw uploadError
+
+      const { data: urlData } = supabase.storage
+        .from('iq-education-images')
+        .getPublicUrl(filePath)
+
+      setTeacherForm(current => ({
+        ...current,
+        avatar_url: urlData.publicUrl,
+      }))
+
+      setMessage('Photo téléversée. Clique sur « Enregistrer mon profil » pour la sauvegarder.')
+    } catch (error) {
+      setMessage('Impossible d’envoyer la photo : ' + error.message)
+    } finally {
+      setTeacherAvatarUploading(false)
+    }
+  }
   async function enregistrerProfilEnseignant(event) {
     event.preventDefault()
     setTeacherSaving(true)
@@ -1035,10 +1665,11 @@ function App() {
         throw new Error('Le tarif doit être un nombre positif.')
       }
 
-      const { error } = await supabase
+      const { data: savedTeacher, error } = await supabase
         .from('teacher_profiles')
         .upsert({
           id: userData.user.id,
+          avatar_url: teacherForm.avatar_url || null,
           bio: teacherForm.bio.trim(),
           subjects,
           levels,
@@ -1048,10 +1679,20 @@ function App() {
           is_published: teacherForm.is_published,
           updated_at: new Date().toISOString(),
         }, { onConflict: 'id' })
+        .select('id, avatar_url, is_published')
+        .single()
 
       if (error) throw error
 
-      setMessage('Ton profil enseignant a été enregistré.')
+      setMessage(
+        'Diagnostic photo — compte : ' +
+        userData.user.id.slice(0, 8) + '...' +
+        ' ; URL transmise : ' +
+        (teacherForm.avatar_url ? 'OUI' : 'NON') +
+        ' ; URL enregistrée : ' +
+        (savedTeacher?.avatar_url ? 'OUI' : 'NON')
+      )
+
       await chargerEnseignants()
     } catch (error) {
       setMessage('Erreur : ' + error.message)
@@ -1063,6 +1704,7 @@ function App() {
   useEffect(() => {
     if (profile && activeModule === 'teachers') {
       chargerEnseignants()
+      chargerDemandesCours()
     }
   }, [profile, activeModule])
 
@@ -1186,7 +1828,7 @@ function App() {
             <div className="class-preview">
               <div className="preview-top">
                 <span>IQ ÉDUCATION</span>
-                <span className="live">● CLASSE</span>
+                <span className="live">● CLASSE</span>
               </div>
               <div className="board">
                 <span>COURS DE MATHÉMATIQUES</span>
@@ -1310,7 +1952,35 @@ function App() {
                 <p>Un espace pour apprendre, enseigner, partager et progresser.</p>
               </div>
 
-              <div className="module-grid">
+              <div className="module-search">
+  <label htmlFor="module-search-input">Rechercher dans IQ Éducation</label>
+  <div className="module-search-field">
+    <span aria-hidden="true">⌕</span>
+    <input
+      id="module-search-input"
+      type="search"
+      placeholder="Ex. : sciences, classes, bibliothèque..."
+      value={moduleSearch}
+      onChange={(event) => setModuleSearch(event.target.value)}
+      autoComplete="off"
+    />
+    {moduleSearch && (
+      <button
+        type="button"
+        className="module-search-clear"
+        onClick={() => setModuleSearch('')}
+        aria-label="Effacer la recherche"
+      >
+        Effacer
+      </button>
+    )}
+  </div>
+  <p className="module-search-hint">
+    {moduleSearch ? 'Les résultats correspondants sont affichés ci-dessous.' : 'Retrouve rapidement un espace ou un service éducatif.'}
+  </p>
+</div>
+
+<div className="module-grid">
                 {[
                   { id: 'overview', icon: 'overview', name: 'Vue générale', desc: 'Retrouve ton espace éducatif.' },
                   { id: 'school', icon: 'school', name: 'IQ School', desc: 'Écoles, collèges et universités.' },
@@ -1324,16 +1994,18 @@ function App() {
                   { id: 'career', icon: 'career', name: 'IQ Career', desc: 'Orientation et métiers.' },
                   { id: 'progress', icon: 'progress', name: 'IQ Progress', desc: 'Suivre tes apprentissages.' },
                   { id: 'marketplace', icon: 'marketplace', name: 'IQ Marketplace', desc: 'Découvrir des cours.' },
+    { id: 'myclasses', icon: '🏫', name: 'Mes classes', desc: 'Retrouvez vos espaces de cours et activités' },
+    { id: 'iqpay', icon: '💳', name: 'IQ Pay', desc: 'Préparez vos opérations éducatives' },
                   { id: 'pay', icon: 'pay', name: 'IQ Pay', desc: 'Services et paiements sécurisés.' },
                   { id: 'classes', icon: 'classes', name: 'Mes classes', desc: 'Créer, rejoindre et discuter.' },
 
     { id: 'professor3d', icon: 'professor3d', name: 'IQ Professeur 3D', desc: 'Apprendre avec un professeur virtuel.' },
     { id: 'messages', icon: 'messages', name: 'IQ Messages', desc: 'Discuter en privé avec les étudiants.' },
-                ].map((item) => (
+                ].filter((item) => !moduleQuery || [item.name, item.desc, item.id].some((value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().includes(moduleQuery))).map((item) => (
                   <button
                     type="button"
                     key={item.id}
-                    className={activeModule === item.id ? 'module-card active' : 'module-card'}
+                    className={`${activeModule === item.id ? 'module-card active' : 'module-card'} ${['overview', 'school'].includes(item.id) ? 'featured' : ''} ${item.id === 'school' ? 'featured-school' : ''}`}
                     onClick={() => setActiveModule(item.id)}
                   >
                     <span className={`module-icon module-icon-${item.id}`}><ModuleIcon name={item.icon} /></span>
@@ -1391,7 +2063,7 @@ function App() {
                     Information : la video actuelle permet un apercu local de ta camera et de ton microphone. La visioconference entre plusieurs participants sera developpee dans une prochaine etape.
                   </p>
                 </div>
-              ) : activeModule !== 'overview' && activeModule !== 'professor3d' ? (
+              ) : activeModule !== 'overview' && activeModule !== 'professor3d' && activeModule !== 'school' && activeModule !== 'ai' && activeModule !== 'career' && activeModule !== 'academy' && activeModule !== 'progress' && activeModule !== 'science' && activeModule !== 'community' && activeModule !== 'library' && activeModule !== 'myclasses' && activeModule !== 'iqpay' ? (
                 <div className="module-notice">
                   <strong>
                     {activeModule === 'classes' ? 'Mes classes virtuelles' : 'Module selectionne'}
@@ -1407,6 +2079,21 @@ function App() {
 
             {activeModule === 'professor3d' && <VirtualClassroom />}
 
+            {activeModule === 'school' && <IQSchool profile={profile} />}
+
+            {activeModule === 'ai' && <IQAI />}
+
+            {activeModule === 'career' && <IQCareer />}
+
+            {activeModule === 'academy' && <IQAcademy />}
+            {activeModule === 'progress' && <IQProgress />}
+            {activeModule === 'science' && <IQScience />}
+      {activeModule === 'community' && <IQCommunity />}
+      {activeModule === 'library' && <IQLibrary />}
+      {activeModule === 'marketplace' && <IQMarketplace />}
+      {activeModule === 'myclasses' && <MyClasses />}
+      {activeModule === 'iqpay' && <IQPay />}
+
             {activeModule === 'teachers' && (
               <section className="teacher-area">
                 <div className="teacher-intro">
@@ -1420,6 +2107,33 @@ function App() {
                   <p>Tu peux créer ton profil avec ton compte actuel, sans créer un autre compte.</p>
 
                   <form onSubmit={enregistrerProfilEnseignant}>
+                    <div className="teacher-photo-upload">
+                      <label htmlFor="teacher-avatar-file">Photo professionnelle (facultative)</label>
+
+                      {teacherForm.avatar_url ? (
+                        <img
+                          className="teacher-profile-preview"
+                          src={teacherForm.avatar_url}
+                          alt="Aperçu de la photo professionnelle"
+                        />
+                      ) : (
+                        <div className="teacher-profile-preview teacher-profile-preview-empty">
+                          Photo non définie
+                        </div>
+                      )}
+
+                      <input
+                        id="teacher-avatar-file"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={televerserPhotoEnseignant}
+                        disabled={teacherAvatarUploading}
+                      />
+
+                      <small>JPG, PNG ou WEBP — 5 Mo maximum. Cette photo est indépendante de ta photo de compte.</small>
+
+                      {teacherAvatarUploading && <p>Envoi de la photo en cours...</p>}
+                    </div>
                     <label>Présentation</label>
                     <textarea
                       value={teacherForm.bio}
@@ -1488,25 +2202,312 @@ function App() {
                   </form>
                 </article>
 
+                <TeacherDiplomaVerification />
+
                 <article className="dashboard-card teacher-directory">
                   <h2>Annuaire des enseignants</h2>
+                  <div className="teacher-directory-filters">
+                    <input
+                      type="search"
+                      className="teacher-search-input"
+                      placeholder="Rechercher par nom, matiere ou niveau..."
+                      aria-label="Rechercher un enseignant"
+                      value={teacherSearch}
+                      onChange={(event) => setTeacherSearch(event.target.value)}
+                    />
+                    <select
+                      className="teacher-filter-select"
+                      aria-label="Filtrer par matiere"
+                      value={teacherSubjectFilter}
+                      onChange={(event) => setTeacherSubjectFilter(event.target.value)}
+                    >
+                      <option value="">Toutes les matieres</option>
+                      {teacherSubjectOptions.map(subject => (
+                        <option key={String(subject)} value={String(subject)}>{subject}</option>
+                      ))}
+                    </select>
+                    <select
+                      className="teacher-filter-select"
+                      aria-label="Filtrer par niveau"
+                      value={teacherLevelFilter}
+                      onChange={(event) => setTeacherLevelFilter(event.target.value)}
+                    >
+                      <option value="">Tous les niveaux</option>
+                      {teacherLevelOptions.map(level => (
+                        <option key={String(level)} value={String(level)}>{level}</option>
+                      ))}
+                    </select>
+                  </div>
+                  {!teacherLoading && teacherProfiles.some(item => item.is_published === true) && (
+                    <div className="teacher-directory-summary">
+                      <p className="teacher-results-count" aria-live="polite">
+                        Résultats affichés : {filteredTeacherProfiles.length}
+                      </p>
+                      <button
+                        type="button"
+                        className="teacher-reset-filters"
+                        onClick={() => {
+                          setTeacherSearch("")
+                          setTeacherSubjectFilter("")
+                          setTeacherLevelFilter("")
+                        }}
+                        disabled={!teacherSearch && !teacherSubjectFilter && !teacherLevelFilter}
+                      >
+                        Réinitialiser les filtres
+                      </button>
+                    </div>
+                  )}
                   {teacherLoading ? (
                     <p>Chargement des profils...</p>
                   ) : teacherProfiles.filter(item => item.is_published).length === 0 ? (
                     <p>Aucun profil publié pour le moment. Tu peux être parmi les premiers enseignants de IQ Éducation.</p>
                   ) : (
                     <div className="teacher-list">
-                      {teacherProfiles.filter(item => item.is_published).map(item => (
+                      {filteredTeacherProfiles.map(item => (
                         <article className="teacher-card" key={item.id}>
-                          <h3>Enseignant IQ</h3>
+                          <div className="teacher-card-heading">
+                            {item.avatar_url ? (
+                              <img
+                                className="teacher-card-avatar"
+                                src={item.avatar_url}
+                                alt={`Photo de ${item.first_name || 'enseignant'}`}
+                              />
+                            ) : (
+                              <div className="teacher-card-avatar teacher-card-avatar-fallback">
+                                {((item.first_name || 'E')[0] + (item.last_name || '')[0]).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="teacher-card-name">
+                              <h3>
+                                {[item.first_name, item.last_name].filter(Boolean).join(' ') || 'Enseignant IQ'}
+                              </h3>
+                              {item.is_verified === true && (
+                                <span className="teacher-verified-badge">
+                                  ✓ Enseignant vérifié
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="teacher-card-content">
                           <p>{item.bio || 'Présentation non renseignée.'}</p>
                           <p><strong>Matières :</strong> {(item.subjects || []).join(', ')}</p>
                           <p><strong>Niveaux :</strong> {(item.levels || []).join(', ')}</p>
                           {item.qualifications && <p><strong>Qualifications déclarées :</strong> {item.qualifications}</p>}
+                          <div className="teacher-card-meta">
                           <p><strong>Mode :</strong> {item.teaching_mode === 'online' ? 'En ligne' : item.teaching_mode === 'in_person' ? 'Présentiel' : 'En ligne et présentiel'}</p>
-                          {item.hourly_rate !== null && <p><strong>Tarif indicatif :</strong> {Number(item.hourly_rate).toLocaleString('fr-FR')} GNF / heure</p>}
+                          </div>
+                          {item.hourly_rate !== null && <p><strong>Tarif indicatif :</strong> {Number(item.hourly_rate).toLocaleString('fr-FR')} {item.currency || 'GNF'} / heure</p>}
+                          </div>
+{item.is_verified === true && item.id !== profile?.id && (
+                            <button
+                              type="button"
+                              className="teacher-request-button"
+                              onClick={() => {
+                                setTutoringRequestForm({
+                                  subject: Array.isArray(item.subjects) ? (item.subjects[0] || "") : "",
+                                  level: Array.isArray(item.levels) ? (item.levels[0] || "") : "",
+                                  message: "",
+                                  preferred_schedule: ""
+                                })
+                                setSelectedTeacherForRequest(item)
+                              }}
+                            >
+                              Demander un cours
+                            </button>
+                          )}
                         </article>
                       ))}
+                      {filteredTeacherProfiles.length === 0 && (
+                        <p className="teacher-no-results">
+                          Aucun enseignant ne correspond a votre recherche ou aux filtres selectionnes.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </article>
+{selectedTeacherForRequest && (
+                  <article className="dashboard-card tutoring-request-form-card">
+                    <div className="section-heading">
+                      <div>
+                        <span className="tag">NOUVELLE DEMANDE</span>
+                        <h2>Demander un cours à {[selectedTeacherForRequest.first_name, selectedTeacherForRequest.last_name].filter(Boolean).join(" ")}</h2>
+                      </div>
+                      <button
+                        type="button"
+                        className="teacher-reset-filters"
+                        onClick={() => setSelectedTeacherForRequest(null)}
+                      >
+                        Fermer
+                      </button>
+                    </div>
+
+                    <p>Présente ton besoin. L'enseignant pourra accepter ou refuser ta demande.</p>
+
+                    <form onSubmit={envoyerDemandeCours}>
+                      <label>Matière souhaitée</label>
+                      <select
+                        value={tutoringRequestForm.subject}
+                        onChange={event => setTutoringRequestForm(previous => ({...previous, subject: event.target.value}))}
+                        required
+                      >
+                        <option value="">Choisir une matière</option>
+                        {(Array.isArray(selectedTeacherForRequest.subjects) ? selectedTeacherForRequest.subjects : []).map(subject => (
+                          <option key={String(subject)} value={String(subject)}>{subject}</option>
+                        ))}
+                      </select>
+
+                      <label>Ton niveau scolaire</label>
+                      <select
+                        value={tutoringRequestForm.level}
+                        onChange={event => setTutoringRequestForm(previous => ({...previous, level: event.target.value}))}
+                        required
+                      >
+                        <option value="">Choisir un niveau</option>
+                        {(Array.isArray(selectedTeacherForRequest.levels) ? selectedTeacherForRequest.levels : []).map(level => (
+                          <option key={String(level)} value={String(level)}>{level}</option>
+                        ))}
+                      </select>
+
+                      <label>Disponibilités souhaitées (facultatif)</label>
+                      <input
+                        type="text"
+                        value={tutoringRequestForm.preferred_schedule}
+                        onChange={event => setTutoringRequestForm(previous => ({...previous, preferred_schedule: event.target.value}))}
+                        placeholder="Exemple : après les cours ou le samedi"
+                        maxLength={300}
+                      />
+
+                      <label>Explique ce dont tu as besoin</label>
+                      <textarea
+                        value={tutoringRequestForm.message}
+                        onChange={event => setTutoringRequestForm(previous => ({...previous, message: event.target.value}))}
+                        placeholder="Présente le chapitre ou les difficultés sur lesquels tu souhaites être accompagné..."
+                        minLength={10}
+                        maxLength={2000}
+                        rows={5}
+                        required
+                      />
+
+                      <button
+                        type="submit"
+                        className="primary full"
+                        disabled={tutoringRequestSending}
+                      >
+                        {tutoringRequestSending ? "Envoi en cours..." : "Envoyer ma demande"}
+                      </button>
+                    </form>
+                  </article>
+                )}
+
+                <article className="dashboard-card tutoring-request-panel">
+                  <div className="section-heading">
+                    <h2>Mes demandes envoyées</h2>
+                    <button type="button" className="teacher-reset-filters" onClick={chargerDemandesCours}>
+                      Actualiser
+                    </button>
+                  </div>
+
+                  {tutoringRequestsLoading ? (
+                    <p>Chargement des demandes...</p>
+                  ) : tutoringRequests.filter(request => request.student_id === profile?.id).length === 0 ? (
+                    <p>Tu n'as pas encore envoyé de demande de cours.</p>
+                  ) : (
+                    <div className="tutoring-request-list">
+                      {tutoringRequests.filter(request => request.student_id === profile?.id).map(request => {
+                        const teacher = tutoringRequestPeople[request.teacher_id]
+
+                        return (
+                          <article className="tutoring-request-item" key={request.id}>
+                            <div className="tutoring-request-item-heading">
+                              <h3>{teacher ? [teacher.first_name, teacher.last_name].filter(Boolean).join(" ") : "Enseignant"}</h3>
+                              <span className={"tutoring-status status-" + request.status}>
+                                {request.status === "pending" ? "En attente" : request.status === "accepted" ? "Acceptée" : request.status === "rejected" ? "Refusée" : "Terminée"}
+                              </span>
+                            </div>
+                            <p><strong>Matière :</strong> {request.subject}</p>
+                            <p><strong>Niveau :</strong> {request.level}</p>
+                            <p>{request.message}</p>
+                            {request.preferred_schedule && <p><strong>Disponibilités :</strong> {request.preferred_schedule}</p>}
+                            <small>Envoyée le {new Date(request.created_at).toLocaleString("fr-FR")}</small>
+
+                            {request.status === "accepted" && (
+                              <button
+                                type="button"
+                                className="primary"
+                                onClick={() => ouvrirDiscussionDemande(request.teacher_id)}
+                              >
+                                Ouvrir la conversation
+                              </button>
+                            )}
+                          </article>
+                        )
+                      })}
+                    </div>
+                  )}
+                </article>
+
+                <article className="dashboard-card tutoring-request-panel">
+                  <div className="section-heading">
+                    <h2>Demandes reçues</h2>
+                    <button type="button" className="teacher-reset-filters" onClick={chargerDemandesCours}>
+                      Actualiser
+                    </button>
+                  </div>
+
+                  {tutoringRequestsLoading ? (
+                    <p>Chargement des demandes...</p>
+                  ) : tutoringRequests.filter(request => request.teacher_id === profile?.id).length === 0 ? (
+                    <p>Tu n'as pas encore reçu de demande de cours.</p>
+                  ) : (
+                    <div className="tutoring-request-list">
+                      {tutoringRequests.filter(request => request.teacher_id === profile?.id).map(request => {
+                        const student = tutoringRequestPeople[request.student_id]
+
+                        return (
+                          <article className="tutoring-request-item" key={request.id}>
+                            <div className="tutoring-request-item-heading">
+                              <h3>{student ? [student.first_name, student.last_name].filter(Boolean).join(" ") : "Élève"}</h3>
+                              <span className={"tutoring-status status-" + request.status}>
+                                {request.status === "pending" ? "En attente" : request.status === "accepted" ? "Acceptée" : request.status === "rejected" ? "Refusée" : "Terminée"}
+                              </span>
+                            </div>
+                            <p><strong>Matière :</strong> {request.subject}</p>
+                            <p><strong>Niveau :</strong> {request.level}</p>
+                            <p>{request.message}</p>
+                            {request.preferred_schedule && <p><strong>Disponibilités :</strong> {request.preferred_schedule}</p>}
+                            <small>Reçue le {new Date(request.created_at).toLocaleString("fr-FR")}</small>
+
+                            {request.status === "pending" && (
+                              <div className="tutoring-request-actions">
+                                <button
+                                  type="button"
+                                  className="primary"
+                                  onClick={() => repondreDemandeCours(request, "accepted")}
+                                >
+                                  Accepter
+                                </button>
+                                <button
+                                  type="button"
+                                  className="teacher-decline-button"
+                                  onClick={() => repondreDemandeCours(request, "rejected")}
+                                >
+                                  Refuser
+                                </button>
+                              </div>
+                            )}
+
+                            {request.status === "accepted" && (
+                              <button
+                                type="button"
+                                className="primary"
+                                onClick={() => ouvrirDiscussionDemande(request.student_id)}
+                              >
+                                Ouvrir la conversation
+                              </button>
+                            )}
+                          </article>
+                        )
+                      })}
                     </div>
                   )}
                 </article>
@@ -1613,6 +2614,13 @@ function App() {
                       Discussion avec {selectedConversation.otherUser.first_name} {selectedConversation.otherUser.last_name}
                     </h2>
 
+                    <DirectVideoCall
+                      supabase={supabase}
+                      conversationId={selectedConversation.id}
+                      currentUserId={profile?.id}
+                      otherUserName={`${selectedConversation.otherUser.first_name} ${selectedConversation.otherUser.last_name}`}
+                    />
+
                     {directMessagesLoading ? (
                       <p>Chargement des messages...</p>
                     ) : (
@@ -1624,9 +2632,135 @@ function App() {
                             <p><strong>
                               {msg.sender_id === profile?.id ? 'Moi' : selectedConversation.otherUser.first_name}
                             </strong></p>
-                            <p>{msg.body}</p>
+                            {msg.reply_to_message_id && (
+                              <div className="direct-message-reply-preview">
+                                <small>En réponse à :</small>
+                                <p>{(() => {
+                                  const original = directMessages.find(original => original.id === msg.reply_to_message_id)
+                                  if (!original) return 'Message indisponible'
+                                  if (original.message_type === 'image') return '📷 Photo'
+                                  if (original.message_type === 'video') return '🎬 Vidéo'
+                                  if (original.message_type === 'audio') return '🎙️ Message vocal'
+                                  if (original.message_type === 'sticker') return '🎨 Sticker'
+                                  if (original.message_type === 'deleted') return 'Message supprimé'
+                                  return original.body
+                                })()}</p>
+                              </div>
+                            )}
+                            {msg.message_type === 'deleted' ? (
+                              <p><em>Ce message a été supprimé.</em></p>
+                            ) : msg.message_type === 'audio' && msg.audio_path ? (
+                              <DirectVoicePlayer audioPath={msg.audio_path} />
+                            ) : msg.message_type === 'image' && msg.image_path ? (
+                              <DirectImagePlayer imagePath={msg.image_path} />
+                            ) : msg.message_type === 'video' && msg.video_path ? (
+                              <DirectVideoPlayer videoPath={msg.video_path} />
+                            ) : msg.message_type === 'sticker' ? (
+                              <div className="iq-direct-sticker">
+                                {STICKERS.find(item => item.id === msg.body) ? (
+                                  <StickerArtwork
+                                    sticker={STICKERS.find(item => item.id === msg.body)}
+                                    size={160}
+                                  />
+                                ) : (
+                                  <p>Sticker indisponible</p>
+                                )}
+                              </div>
+                            ) : (
+                              <p>{msg.body}</p>
+                            )}
                             <small>{new Date(msg.created_at).toLocaleString('fr-FR')}</small>
-                            {msg.sender_id === profile?.id && (
+                            {msg.edited_at && msg.message_type === 'text' && (
+                              <small> · Modifié</small>
+                            )}
+                            {msg.message_type !== 'deleted' && (
+                              <div className="direct-message-reactions">
+                                {['👍', '❤️', '😂', '😮'].map(emoji => {
+                                  const reactions = directMessageReactions.filter(
+                                    reaction =>
+                                      reaction.message_id === msg.id &&
+                                      reaction.emoji === emoji
+                                  )
+                                  const maReaction = reactions.some(
+                                    reaction => reaction.user_id === profile?.id
+                                  )
+
+                                  return (
+                                    <button
+                                      key={emoji}
+                                      type="button"
+                                      className={maReaction ? 'primary' : ''}
+                                      onClick={() => reagirMessagePrive(msg, emoji)}
+                                      aria-label={`Réagir avec ${emoji}`}
+                                      title={maReaction ? 'Retirer ma réaction' : 'Réagir'}
+                                    >
+                                      {emoji}{reactions.length > 0 ? ` ${reactions.length}` : ''}
+                                    </button>
+                                  )
+                                })}
+                              </div>
+                            )}
+                            {msg.message_type !== 'audio' && msg.body && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(msg.body)
+                                    .then(() => setMessage('Message copié.'))
+                                    .catch(() => setMessage('Impossible de copier ce message.'))
+                                }}
+                              >
+                                Copier
+                              </button>
+                            )}
+                            <button type="button" onClick={() => setReplyToMessage(msg)}>
+                              Répondre
+                            </button>
+                            {msg.sender_id === profile?.id &&
+                              msg.message_type === 'text' &&
+                              !msg.deleted_for_all && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingMessageId(msg.id)
+                                    setDirectMessageDraft(msg.body)
+                                    setReplyToMessage(null)
+                                  }}
+                                >
+                                  Modifier
+                                </button>
+                              )}
+                            {['text', 'sticker', 'image', 'video'].includes(msg.message_type) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setForwardMessage(msg)
+                                  setForwardTargetId('')
+                                }}
+                              >
+                                Transférer
+                              </button>
+                            )}
+                            {msg.message_type !== 'deleted' && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={deletingMessageId !== null}
+                                  onClick={() => supprimerMessagePrive(msg, false)}
+                                >
+                                  {deletingMessageId === msg.id ? 'Suppression...' : 'Supprimer pour moi'}
+                                </button>
+                                {msg.sender_id === profile?.id && ['text', 'sticker', 'image', 'video'].includes(msg.message_type) && (
+                                  <button
+                                    type="button"
+                                    disabled={deletingMessageId !== null}
+                                    onClick={() => supprimerMessagePrive(msg, true)}
+                                  >
+                                    Supprimer pour tous
+                                  </button>
+                                )}
+                              </>
+                            )}
+                            {msg.sender_id === profile?.id && msg.message_type !== 'deleted' && (
                               <small>
                                 {msg.read_at ? '✓✓ Vu' : '✓ Envoyé'}
                               </small>
@@ -1636,10 +2770,108 @@ function App() {
                       </div>
                     )}
 
+                    {forwardMessage && (
+                      <div className="direct-message-reply-preview">
+                        <strong>Transférer ce message</strong>
+                        <p>
+                          {forwardMessage.message_type === 'image'
+                            ? '📷 Photo'
+                            : forwardMessage.message_type === 'video'
+                              ? '🎬 Vidéo'
+                              : forwardMessage.message_type === 'sticker'
+                                ? '🎨 Sticker'
+                                : forwardMessage.body}
+                        </p>
+                        <select
+                          value={forwardTargetId}
+                          onChange={e => setForwardTargetId(e.target.value)}
+                        >
+                          <option value="">Choisir une conversation</option>
+                          {directConversations
+                            .filter(conv => conv.conversation_id !== selectedConversation.id)
+                            .map(conv => (
+                              <option key={conv.conversation_id} value={conv.conversation_id}>
+                                {conv.first_name} {conv.last_name}
+                              </option>
+                            ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={!forwardTargetId || forwarding}
+                          onClick={transfererMessagePrive}
+                        >
+                          {forwarding ? 'Transfert...' : 'Confirmer le transfert'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setForwardMessage(null)
+                            setForwardTargetId('')
+                          }}
+                        >
+                          Annuler
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      className="iq-sticker-toggle"
+                      onClick={() => setStickerPickerOpen(open => !open)}
+                      disabled={directMessageSending || !!editingMessageId}
+                      aria-expanded={stickerPickerOpen}
+                    >
+                      {stickerPickerOpen ? 'Fermer les stickers' : '🎨 Stickers'}
+                    </button>
+
+                    {stickerPickerOpen && (
+                      <StickerPicker
+                        onSelect={envoyerStickerPrive}
+                        disabled={directMessageSending}
+                      />
+                    )}
+
                     <form onSubmit={e => {
                       e.preventDefault()
-                      envoyerMessagePrive()
+                      if (editingMessageId) {
+                        modifierMessagePrive()
+                      } else {
+                        envoyerMessagePrive()
+                      }
                     }}>
+                      {editingMessageId && (
+                        <div className="direct-message-reply-preview">
+                          <strong>Modification du message</strong>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingMessageId(null)
+                              setDirectMessageDraft('')
+                            }}
+                          >
+                            Annuler la modification
+                          </button>
+                        </div>
+                      )}
+                      {replyToMessage && (
+                        <div className="direct-message-reply-preview">
+                          <small>Réponse à :</small>
+                          <p>{replyToMessage.message_type === 'image'
+                            ? '📷 Photo'
+                            : replyToMessage.message_type === 'video'
+                              ? '🎬 Vidéo'
+                              : replyToMessage.message_type === 'audio'
+                              ? '🎙️ Message vocal'
+                              : replyToMessage.message_type === 'sticker'
+                                ? '🎨 Sticker'
+                                : replyToMessage.message_type === 'deleted'
+                                  ? 'Message supprimé'
+                                  : replyToMessage.body}</p>
+                          <button type="button" onClick={() => setReplyToMessage(null)}>
+                            Annuler la réponse
+                          </button>
+                        </div>
+                      )}
                       <textarea
                         value={directMessageDraft}
                         onChange={e => setDirectMessageDraft(e.target.value)}
@@ -1653,9 +2885,54 @@ function App() {
                         type="submit"
                         disabled={directMessageSending || !directMessageDraft.trim()}
                       >
-                        {directMessageSending ? 'Envoi...' : 'Envoyer le message'}
+                        {directMessageSending
+                          ? (editingMessageId ? 'Modification...' : 'Envoi...')
+                          : (editingMessageId ? 'Enregistrer les modifications' : 'Envoyer le message')}
                       </button>
                     </form>
+
+                    <DirectImageSender
+                      conversationId={selectedConversation.id}
+                      profileId={profile?.id}
+                      replyToMessageId={replyToMessage?.id}
+                      onSent={nouveauMessage => {
+                        setDirectMessages(previous =>
+                          previous.some(msg => msg.id === nouveauMessage.id)
+                            ? previous
+                            : [...previous, nouveauMessage]
+                        )
+                        setReplyToMessage(null)
+                      }}
+                      onError={erreur => setMessage(erreur)}
+                    />
+
+                    <DirectVideoSender
+                      conversationId={selectedConversation.id}
+                      profileId={profile?.id}
+                      replyToMessageId={replyToMessage?.id}
+                      onSent={nouveauMessage => {
+                        setDirectMessages(previous =>
+                          previous.some(msg => msg.id === nouveauMessage.id)
+                            ? previous
+                            : [...previous, nouveauMessage]
+                        )
+                        setReplyToMessage(null)
+                      }}
+                      onError={erreur => setMessage(erreur)}
+                    />
+
+                    <DirectVoiceRecorder
+                      conversationId={selectedConversation.id}
+                      profileId={profile?.id}
+                      onSent={nouveauMessage => {
+                        setDirectMessages(previous =>
+                          previous.some(msg => msg.id === nouveauMessage.id)
+                            ? previous
+                            : [...previous, nouveauMessage]
+                        )
+                      }}
+                      onError={erreur => setMessage(erreur)}
+                    />
                   </article>
                 )}
               </section>
